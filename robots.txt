@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 검색로봇이 사이트맵 위치를 알 수 있게 합니다. (호스트 루트 기준)
+Sitemap: https://sys771215.github.io/exam1977/sitemap.xml
