@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sys771215.github.io/barun-saju/sitemap.xml
