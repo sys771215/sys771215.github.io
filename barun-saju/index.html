@@ -1097,6 +1097,13 @@ input[type="text"] {
   cursor: pointer;
 }
 .foot-link:active { opacity: .65; }
+.foot-seo { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.foot-seo a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0;
+  color: var(--ink); font-size: var(--fs-sm); font-weight: 800; line-height: 1.4;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.foot-seo a:active { opacity: .65; }
 .foot-biz { display: grid; gap: 6px 22px; grid-template-columns: 1fr; font-size: var(--fs-xs); line-height: 1.6; color: var(--muted); }
 .foot-biz div { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
 .foot-biz dt { flex: 0 0 auto; font-weight: 800; color: var(--ink-2); }
@@ -1631,6 +1638,12 @@ input[type="text"] {
       <button type="button" class="foot-link" data-legal="privacy">개인정보처리방침</button>
       <button type="button" class="foot-link" data-legal="refund">환불규정</button>
       <button type="button" class="foot-link" data-legal="notice">면책고지</button>
+    </nav>
+
+    <nav class="foot-seo" aria-label="바른사주 안내 페이지">
+      <a href="son-eomneun-nal-2027.html">2027 이사 손없는날 달력</a>
+      <a href="2027-ddi-fortune.html">2027 12띠 재물운·인연운</a>
+      <a href="privacy.html">개인정보처리방침 전문 페이지</a>
     </nav>
 
     <dl class="foot-biz">
@@ -4930,6 +4943,22 @@ function buildTaeil(chart, purposeKey, startJ, n) {
 
 })();
 
+</script>
+<script>
+(function () {
+  function openHashTab() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (['me', 'match', 'taeil', 'shop'].indexOf(h) === -1) return;
+    var btn = document.querySelector('.tab[data-tab="' + h + '"]');
+    if (btn) btn.click();
+    var p = document.getElementById('panel-' + h);
+    if (p) { try { p.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  }
+  function arm() { setTimeout(openHashTab, 0); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
+  else arm();
+  window.addEventListener('hashchange', openHashTab);
+})();
 </script>
 </body>
 </html>
