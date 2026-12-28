@@ -260,6 +260,42 @@ button, input, select { font: inherit; color: inherit; }
 .textsize-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .textsize-btn:active { transform: translateY(1px); }
 @media (max-width: 380px) { .textsize-btn .ts-glyph { display: none; } .textsize-btn { padding: 0 10px; } .brand-sub { font-size: 12px; } }
+/* 배경음악 토글 — 먹색·금박 톤 */
+.bgm-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 48px; min-width: 48px; padding: 0 11px; border-radius: 12px;
+  border: 1.5px solid var(--gold-line); background: var(--paper); color: var(--gold);
+  font-weight: 800; font-size: 15px; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .1s ease;
+}
+.bgm-btn .bgm-ico { display: block; width: 17px; height: 17px; flex: 0 0 auto; }
+.bgm-btn .bgm-ico-on { display: none; }
+.bgm-btn[aria-pressed="true"] {
+  background: var(--ink); color: var(--bg); border-color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--gold-line);
+}
+.bgm-btn[aria-pressed="true"] .bgm-ico-off { display: none; }
+.bgm-btn[aria-pressed="true"] .bgm-ico-on { display: block; }
+.bgm-btn:active { transform: translateY(1px); }
+.bgm-btn:hover { border-color: var(--gold); }
+.bgm-btn[aria-pressed="true"]:hover { border-color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .bgm-btn[aria-pressed="true"] .bgm-ico-on { animation: bgmWave 2.6s ease-in-out infinite; }
+}
+@keyframes bgmWave { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (max-width: 440px) {
+  .top-actions { gap: 8px; }
+  .textsize-btn .ts-glyph { display: none; }
+  .textsize-btn { padding: 0 10px; }
+  .bgm-btn { padding: 0 10px; }
+}
+@media (max-width: 345px) {
+  .bgm-btn { padding: 0; }
+  .bgm-btn .bgm-label { display: none; }
+  .brand-name { font-size: 22px; }
+  .brand-seal { width: 40px; height: 40px; font-size: 21px; }
+  .brand-sub { display: none; }
+}
 .pledge-mobile {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   margin: 0; padding: 8px 16px 9px; font-size: 14px; font-weight: 800; color: var(--ink-2);
@@ -1392,6 +1428,11 @@ input[type="text"] {
     <div class="top-actions">
       <p class="pledge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>자동결제·구독 없음 · 딱 1회 결제</p>
       <button type="button" class="textsize-btn" id="btn-textsize" aria-pressed="false" aria-label="글씨 크게 보기"><span class="ts-glyph" aria-hidden="true">가</span><span id="btn-textsize-label">글씨 크게</span></button>
+      <button type="button" class="bgm-btn" id="btn-bgm" aria-pressed="false" aria-label="배경음악 켜기" title="배경음악 켜기">
+        <svg class="bgm-ico bgm-ico-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+        <svg class="bgm-ico bgm-ico-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span class="bgm-label" aria-hidden="true">음악</span>
+      </button>
     </div>
   </div>
   <nav class="tabbar" aria-label="바른사주 메뉴">
@@ -4797,6 +4838,88 @@ function buildTaeil(chart, purposeKey, startJ, n) {
     $('btn-textsize-label').textContent = big ? '원래대로' : '글씨 크게';
   }
 
+  /* =====================================================================
+     배경음악(BGM) — 기본 OFF · 탭하면 페이드인 무한 루프 · 상태 기억
+     ===================================================================== */
+  var BGM_SRC = 'audio/barun_bgm.mp3';
+  var BGM_VOL = 0.38;
+  var bgmAudio = null, bgmOn = false, bgmTimer = null, bgmArmed = false;
+
+  function bgmGet() {
+    if (!bgmAudio) {
+      var a = new Audio(BGM_SRC);
+      a.loop = true;
+      a.preload = 'none';
+      a.volume = 0;
+      a.setAttribute('data-bgm', '1');
+      a.setAttribute('aria-hidden', 'true');
+      if (document.body) document.body.appendChild(a);
+      bgmAudio = a;
+    }
+    return bgmAudio;
+  }
+  function bgmSetUI(on) {
+    var b = $('btn-bgm');
+    if (!b) return;
+    var label = on ? '배경음악 끄기' : '배경음악 켜기';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+  }
+  function bgmClamp(v) { return Math.max(0, Math.min(1, v)); }
+  function bgmFade(to, ms, done) {
+    var a = bgmGet();
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    var from = a.volume, steps = Math.max(1, Math.round(ms / 30)), i = 0;
+    bgmTimer = setInterval(function () {
+      i++;
+      var t = Math.min(1, i / steps);
+      try { a.volume = bgmClamp(from + (to - from) * t); } catch (e) {}
+      if (t >= 1) {
+        clearInterval(bgmTimer); bgmTimer = null;
+        if (done) done();
+      }
+    }, 30);
+  }
+  function bgmPlay() {
+    var a = bgmGet();
+    var p;
+    try { p = a.play(); } catch (e) { return Promise.reject(e); }
+    if (p && p.then) return p.then(function () { bgmFade(BGM_VOL, 600); });
+    bgmFade(BGM_VOL, 600);
+    return Promise.resolve();
+  }
+  function bgmStop() {
+    var a = bgmGet();
+    if (a.paused) { try { a.volume = 0; } catch (e) {} return; }
+    bgmFade(0, 350, function () { try { a.pause(); } catch (e) {} });
+  }
+  function bgmResume(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#btn-bgm')) return;
+    bgmDisarm();
+    if (bgmOn) bgmPlay().catch(function () { bgmArm(); });
+  }
+  function bgmArm() {
+    if (bgmArmed) return;
+    bgmArmed = true;
+    document.addEventListener('pointerdown', bgmResume, true);
+    document.addEventListener('touchstart', bgmResume, true);
+    document.addEventListener('keydown', bgmResume, true);
+  }
+  function bgmDisarm() {
+    if (!bgmArmed) return;
+    bgmArmed = false;
+    document.removeEventListener('pointerdown', bgmResume, true);
+    document.removeEventListener('touchstart', bgmResume, true);
+    document.removeEventListener('keydown', bgmResume, true);
+  }
+  function initBgm() {
+    bgmOn = lsGet('barun_bgm') === '1';
+    bgmSetUI(bgmOn);
+    if (!bgmOn) return;
+    bgmPlay().catch(function () { bgmArm(); });
+  }
+
   function fillTimeOptions() {
     var sel = $('in-time');
     var h = '';
@@ -4856,6 +4979,34 @@ function buildTaeil(chart, purposeKey, startJ, n) {
       var next = S['barun_text_big'] !== '1';
       setVal('barun_text_big', next ? '1' : '0');
       applyTextSize(next);
+    });
+
+    /* 배경음악 토글 */
+    $('btn-bgm').addEventListener('click', function () {
+      var next = !bgmOn;
+      bgmOn = next;
+      lsSet('barun_bgm', next ? '1' : '0');
+      bgmSetUI(next);
+      bgmDisarm();
+      if (next) {
+        bgmPlay().catch(function () {
+          bgmOn = false;
+          lsSet('barun_bgm', '0');
+          bgmSetUI(false);
+        });
+      } else {
+        bgmStop();
+      }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        if (bgmAudio && !bgmAudio.paused) {
+          try { bgmAudio.pause(); bgmAudio.volume = 0; } catch (e) {}
+        }
+      } else if (bgmOn && bgmAudio && bgmAudio.paused) {
+        bgmPlay().catch(function () { bgmArm(); });
+      }
     });
 
     /* editor */
@@ -5202,6 +5353,7 @@ function buildTaeil(chart, purposeKey, startJ, n) {
     bindEvents();
     syncCalcInputs();
     applyTextSize(S['barun_text_big'] === '1');
+    initBgm();
     var t = ssGet('barun_tab');
     activateTab((t && TAB_NAMES.indexOf(t) !== -1) ? t : 'me', false);
     var firstVisit = lsGet('barun_user_birth') === null;
