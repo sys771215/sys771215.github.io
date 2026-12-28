@@ -1133,7 +1133,7 @@ input[type="text"] {
 .link-btn:active { opacity: .65; }
 
 /* ==========================================================================
-   v2 디자인 업그레이드 — 여성 선생님 2인(원로 · 서연) 듀오 히어로 · 분야별 선생님 카드
+   v2 디자인 업그레이드 — 여성 선생님 2인(월하 · 서연) 듀오 히어로 · 분야별 선생님 카드
    먹색·금박·한지·딥 네이비 톤. 기존 한지/직인 팔레트(--paper·--gold-line·--seal)를 그대로 잇습니다.
    ========================================================================== */
 
@@ -1422,12 +1422,12 @@ input[type="text"] {
         <div class="duo-grid">
           <figure class="master master-elder">
             <div class="master-photo">
-              <img src="images/master_elder.webp" alt="원로 선생님 — 백발 쪽머리에 옥비녀, 먹색 금박 한복 차림으로 탁자에 앉아 있다" width="600" height="800" fetchpriority="high">
+              <img src="images/master_elder.webp" alt="월하 선생님 — 백발 쪽머리에 옥비녀, 먹색 금박 한복 차림으로 탁자에 앉아 있다" width="600" height="800" fetchpriority="high">
               <span class="master-seal" aria-hidden="true">直</span>
             </div>
             <figcaption class="master-body">
               <p class="master-role">재물 · 사업 · 직장</p>
-              <p class="master-name">원로 선생님</p>
+              <p class="master-name">월하 선생님</p>
               <p class="master-quote">“남 얘기 듣지 말고, 네 글자로 직접 확인해라.”</p>
             </figcaption>
           </figure>
@@ -1588,7 +1588,7 @@ input[type="text"] {
           <div class="card solo hook" id="hook-card">
             <div class="master-byline master-byline-elder">
               <img src="images/master_elder_face.webp" alt="" width="240" height="240" loading="lazy">
-              <p><strong>원로 선생님</strong>의 직설 — “남 얘기 듣지 말고, 네 글자로 직접 확인해라.”</p>
+              <p><strong>월하 선생님</strong>의 직설 — “남 얘기 듣지 말고, 네 글자로 직접 확인해라.”</p>
             </div>
             <p class="solo-cap">2027 정미년 한 줄</p>
             <p class="solo-line" id="solo-line"></p>
@@ -1604,7 +1604,7 @@ input[type="text"] {
           <div class="card master-strip master-strip-elder">
             <img class="master-avatar" src="images/master_elder_face.webp" alt="" width="240" height="240" loading="lazy">
             <div class="master-strip-copy">
-              <p class="master-strip-cap"><span class="master-strip-name">원로 선생님</span> · 총운 · 재물 · 커리어 직설 풀이</p>
+              <p class="master-strip-cap"><span class="master-strip-name">월하 선생님</span> · 총운 · 재물 · 커리어 직설 풀이</p>
               <p class="master-strip-line">“재물과 커리어는 흐름이 먼저다. 어디서 들어오고 어디서 새는지 짚어 준다.”</p>
             </div>
           </div>
@@ -1856,8 +1856,8 @@ input[type="text"] {
         <img src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy">
       </div>
       <div class="master-strip-copy">
-        <p class="master-strip-cap"><span class="master-strip-name">원로 선생님 × 서연 선생님</span> · 2027 정미년 상세 리포트</p>
-        <p class="master-strip-line">재물·커리어의 큰 흐름은 원로 선생님이, 인연과 길일은 서연 선생님이 한 권에 담았습니다.</p>
+        <p class="master-strip-cap"><span class="master-strip-name">월하(月下) 선생님 × 서연 선생님</span> · 2027 정미년 상세 리포트</p>
+        <p class="master-strip-line">재물·커리어의 큰 흐름은 월하(月下) 선생님이, 인연과 길일은 서연 선생님이 한 권에 담았습니다.</p>
       </div>
     </div>
     <p class="shop-lead">필요한 만큼만 한 번에 삽니다. 990원 한 장부터 19,900원 2인 리포트까지. 생년월일시는 결제 후에도 언제든 수정할 수 있습니다.</p>
@@ -3559,7 +3559,7 @@ function buildTaeil(chart, purposeKey, startJ, n) {
   }
 
   var DOMAIN_MASTERS = {
-    elder: { key: 'elder', label: '원로 선생님 직설' },
+    elder: { key: 'elder', label: '월하 선생님 직설' },
     seoyeon: { key: 'seoyeon', label: '서연 선생님 풀이' }
   };
   function domainCardHtml(title, score, paras, easy, master) {
