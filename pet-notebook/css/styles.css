@@ -541,17 +541,17 @@ body.vet-open #vetRoot{display:block}
    v2.0 · 펫수첩 PRO sheet
    ========================================================= */
 .pro-sheet{margin:-20px -20px calc(-22px - env(safe-area-inset-bottom));border-radius:28px 28px 0 0;overflow:hidden;background:var(--ivory)}
-.pro-hero{position:relative;overflow:hidden;background:radial-gradient(340px 210px at 88% -24%, rgba(196,155,89,.5), rgba(196,155,89,0) 70%), linear-gradient(150deg,#103126 0%,#1B4A3C 58%,#27604F 100%);color:#fff;padding:16px 20px 20px}
+.pro-hero{position:relative;overflow:hidden;background:radial-gradient(340px 210px at 88% -24%, rgba(196,155,89,.5), rgba(196,155,89,0) 70%), linear-gradient(150deg,#103126 0%,#1B4A3C 58%,#27604F 100%);color:#fff;padding:14px 20px 16px}
 .pro-hero-top{display:flex;align-items:center;justify-content:space-between}
 .pro-brand{display:flex;align-items:center;gap:8px;font-size:.66rem;font-weight:800;letter-spacing:.2em;color:#E8CD9C}
 .pro-crown{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#F5E3BF 0%,#C49B59 100%);color:#2C1F0B;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .pro-crown .ic{width:17px;height:17px}
 .pro-hero .close-btn{background:rgba(255,255,255,.14);color:#fff}
-.pro-hero h2{margin:14px 0 4px;font-size:1.72rem;font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.pro-hero h2{margin:10px 0 3px;font-size:1.66rem;font-weight:800;letter-spacing:-.035em;line-height:1.15}
 .pro-hero p{margin:0;font-size:.86rem;color:rgba(255,255,255,.8);font-weight:600;line-height:1.5}
-.pro-body{padding:16px 18px calc(20px + env(safe-area-inset-bottom))}
+.pro-body{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
 .pro-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pro-plan{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.pro-plan{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px}
 .pro-plan .pp-name{font-size:.78rem;font-weight:800;color:var(--ink-2)}
 .pro-plan b{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.2}
 .pro-plan b em{font-style:normal;font-size:.5em;font-weight:700;color:var(--muted);margin-left:2px;letter-spacing:0}
@@ -559,7 +559,7 @@ body.vet-open #vetRoot{display:block}
 .pro-plan.featured{border:1.5px solid var(--gold);background:linear-gradient(180deg,#FFFDF8,#FBF3E3);box-shadow:0 10px 22px rgba(196,155,89,.2)}
 .pro-plan .pro-tag{position:absolute;top:-9px;right:12px;background:linear-gradient(120deg,#E6C890,#C49B59);color:#2B1E08;font-size:.64rem;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:.02em}
 .pro-compare{background:#fff;border-radius:20px;border:1px solid var(--line);padding:2px 14px;margin-top:14px}
-.pc-row{display:grid;grid-template-columns:1fr 40px 40px;align-items:center;gap:4px;padding:9px 0;border-bottom:1px solid #F2EDE4;font-size:.82rem;font-weight:700;color:var(--ink-2);line-height:1.35}
+.pc-row{display:grid;grid-template-columns:1fr 40px 40px;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid #F2EDE4;font-size:.82rem;font-weight:700;color:var(--ink-2);line-height:1.35}
 .pc-row:last-child{border-bottom:none}
 .pc-row.head{font-size:.7rem;color:var(--muted);font-weight:800;padding:10px 0 7px}
 .pc-row.head .pc-h{text-align:center}
@@ -569,12 +569,12 @@ body.vet-open #vetRoot{display:block}
 .pc-yes.gold{color:var(--gold-d)}
 .pc-no{color:#C4BCAF}
 .pc-row svg{width:17px;height:17px}
-.pro-notice{display:flex;gap:10px;align-items:flex-start;background:var(--sage);border-radius:18px;padding:12px 14px;margin-top:14px}
+.pro-notice{display:flex;gap:10px;align-items:flex-start;background:var(--sage);border-radius:18px;padding:11px 14px;margin-top:12px}
 .pro-notice > .ic{color:var(--forest);width:19px;height:19px;margin-top:1px}
 .pro-notice b{font-size:.83rem;font-weight:800;color:var(--forest);display:block}
 .pro-notice p{margin:3px 0 0;font-size:.76rem;color:#3C5449;font-weight:650;line-height:1.55}
 .pro-notice p b{display:inline;font-size:inherit;color:var(--forest);font-weight:800}
-.pro-cta{margin-top:14px}
+.pro-cta{margin-top:12px}
 
 /* ---------- Caregiver modal ---------- */
 .caregiver-hint{font-size:.8rem;color:var(--muted);font-weight:650;line-height:1.5;margin:0 2px 12px}
