@@ -67,6 +67,19 @@ img{max-width:100%}
 .big-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;min-height:44px;border-radius:999px;border:1.5px solid #DCD3C3;background:rgba(255,253,249,.9);color:var(--ink-2);font-weight:800;font-size:.88rem;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .big-toggle .ic{width:17px;height:17px}
 .big-toggle[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#FBF3E2;box-shadow:0 6px 16px rgba(22,63,50,.25)}
+/* 헤더 우측 버튼 묶음 + 힐링 BGM 토글 — 딥 포레스트·샴페인 골드·아이보리 톤 */
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.bgm-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid rgba(196,155,89,.65);background:rgba(251,248,243,.94);color:var(--gold-d);font-weight:800;font-size:.86rem;line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease;flex:0 0 auto}
+.bgm-toggle .ic{width:17px;height:17px}
+.bgm-toggle .bgm-ico-on{display:none}
+.bgm-toggle[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#FBF3E2;box-shadow:0 6px 16px rgba(22,63,50,.25),inset 0 0 0 1.5px rgba(196,155,89,.6)}
+.bgm-toggle[aria-pressed="true"] .bgm-ico-off{display:none}
+.bgm-toggle[aria-pressed="true"] .bgm-ico-on{display:block}
+.bgm-toggle:active{transform:translateY(1px)}
+.bgm-toggle:hover{border-color:var(--gold)}
+.bgm-toggle[aria-pressed="true"]:hover{border-color:var(--forest)}
+@media (prefers-reduced-motion:no-preference){.bgm-toggle[aria-pressed="true"] .bgm-ico-on{animation:bgmWave 2.6s ease-in-out infinite}}
+@keyframes bgmWave{0%,100%{opacity:1}50%{opacity:.55}}
 
 .pet-bar{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 14px;scrollbar-width:none;-ms-overflow-style:none}
 .pet-bar::-webkit-scrollbar{display:none}
@@ -593,6 +606,21 @@ body.vet-open #vetRoot{display:block}
   .care-item{padding:8px 8px;gap:6px}
   .care-ic{width:28px;height:28px;border-radius:9px}
   .vet-sheet{padding-left:14px;padding-right:14px}
+}
+/* 헤더 버튼 2개(큰글씨·음악) — 좁은 화면에서도 한 줄 유지 */
+@media (max-width:440px){
+  .topbar{gap:10px}
+  .brand{gap:9px}
+  .top-actions{gap:6px}
+  .big-toggle{padding:0 11px}
+  .bgm-toggle{padding:0 10px}
+  .brand-sub{font-size:.68rem;white-space:nowrap}
+}
+@media (max-width:379px){
+  .brand-sub{display:none}
+}
+@media (max-width:520px){
+  html.big .brand-sub{display:none}
 }
 @media (min-width:640px){
   .sheet{border-radius:28px;margin-bottom:0}

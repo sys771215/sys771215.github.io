@@ -12,7 +12,7 @@
 
   var ICONS = window.PET_ICONS || {};
   var KEY = 'petnotebook.v1';
-  var APP_VERSION = '2.0.0';
+  var APP_VERSION = '2.1.0';
 
   /* ---------- tiny helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1835,6 +1835,116 @@
     applyBig(); save();
     toast(state.settings.bigFont ? '큰글씨 모드를 켰어요' : '기본 글씨 크기로 돌아왔어요');
   }
+
+  /* ---------- 힐링 배경음악(BGM) — 기본 OFF · 탭하면 페이드인 무한 루프 · 상태 기억 ---------- */
+  var BGM_SRC = 'audio/pet_bgm.mp3';
+  var BGM_VOL = 0.34;
+  var BGM_KEY = 'pet_bgm';
+  var bgmAudio = null, bgmOn = false, bgmTimer = null, bgmArmed = false;
+
+  function bgmLoad() { try { return localStorage.getItem(BGM_KEY) === '1'; } catch (e) { return false; } }
+  function bgmStore(v) { try { localStorage.setItem(BGM_KEY, v); } catch (e) {} }
+  function bgmGet() {
+    if (!bgmAudio) {
+      var a = document.createElement('audio');
+      a.src = BGM_SRC;
+      a.loop = true;
+      a.preload = 'none';
+      a.volume = 0;
+      a.setAttribute('data-bgm', '1');
+      a.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(a);
+      bgmAudio = a;
+    }
+    return bgmAudio;
+  }
+  function bgmSetUI(on) {
+    var b = document.getElementById('bgmToggle');
+    if (!b) return;
+    var label = on ? '배경음악 끄기' : '배경음악 켜기';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+  }
+  function bgmClamp(v) { return Math.max(0, Math.min(1, v)); }
+  function bgmFade(to, ms, done) {
+    var a = bgmGet();
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    var from = a.volume, steps = Math.max(1, Math.round(ms / 30)), i = 0;
+    bgmTimer = setInterval(function () {
+      i++;
+      var t = Math.min(1, i / steps);
+      try { a.volume = bgmClamp(from + (to - from) * t); } catch (e) {}
+      if (t >= 1) {
+        clearInterval(bgmTimer); bgmTimer = null;
+        if (done) done();
+      }
+    }, 30);
+  }
+  function bgmPlay() {
+    var a = bgmGet();
+    var p;
+    try { p = a.play(); } catch (e) { return Promise.reject(e); }
+    if (p && p.then) return p.then(function () { bgmFade(BGM_VOL, 600); });
+    bgmFade(BGM_VOL, 600);
+    return Promise.resolve();
+  }
+  function bgmStop() {
+    var a = bgmGet();
+    if (a.paused) { try { a.volume = 0; } catch (e) {} return; }
+    bgmFade(0, 350, function () { try { a.pause(); } catch (e) {} });
+  }
+  function bgmResume(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#bgmToggle')) return;
+    bgmDisarm();
+    if (bgmOn) bgmPlay().catch(function () { bgmArm(); });
+  }
+  function bgmArm() {
+    if (bgmArmed) return;
+    bgmArmed = true;
+    document.addEventListener('pointerdown', bgmResume, true);
+    document.addEventListener('touchstart', bgmResume, true);
+    document.addEventListener('keydown', bgmResume, true);
+  }
+  function bgmDisarm() {
+    if (!bgmArmed) return;
+    bgmArmed = false;
+    document.removeEventListener('pointerdown', bgmResume, true);
+    document.removeEventListener('touchstart', bgmResume, true);
+    document.removeEventListener('keydown', bgmResume, true);
+  }
+  function toggleBgm() {
+    var next = !bgmOn;
+    bgmOn = next;
+    bgmStore(next ? '1' : '0');
+    bgmSetUI(next);
+    bgmDisarm();
+    if (next) {
+      bgmPlay().catch(function () {
+        bgmOn = false;
+        bgmStore('0');
+        bgmSetUI(false);
+      });
+    } else {
+      bgmStop();
+    }
+  }
+  function bgmVisibility() {
+    if (document.hidden) {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      if (bgmAudio && !bgmAudio.paused) {
+        try { bgmAudio.pause(); bgmAudio.volume = 0; } catch (e) {}
+      }
+    } else if (bgmOn && bgmAudio && bgmAudio.paused) {
+      bgmPlay().catch(function () { bgmArm(); });
+    }
+  }
+  function initBgm() {
+    bgmOn = bgmLoad();
+    bgmSetUI(bgmOn);
+    document.addEventListener('visibilitychange', bgmVisibility);
+    if (bgmOn) bgmPlay().catch(function () { bgmArm(); });
+  }
   function syncHash(tab) {
     try {
       var target = tab === 'home' ? location.pathname + location.search : '#' + tab;
@@ -1872,6 +1982,7 @@
       case 'tab': setTab(el.dataset.tab); break;
       case 'tab-photo': ui.tab = 'records'; ui.filter = 'photo'; render(); window.scrollTo(0, 0); break;
       case 'toggle-big': toggleBig(); break;
+      case 'toggle-bgm': toggleBgm(); break;
       case 'switch-pet': switchPet(el.dataset.id); break;
       case 'add-pet': openPetModal(null); break;
       case 'edit-pet': openPetModal(state.activePetId); break;
@@ -2036,6 +2147,7 @@
     var h0 = location.hash.replace('#', '');
     if (['home', 'records', 'schedules', 'stats'].indexOf(h0) >= 0) ui.tab = h0;
     applyBig();
+    initBgm();
     bindInputs();
     render();
     registerSW();

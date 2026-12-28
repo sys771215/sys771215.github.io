@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=200">
+<link rel="stylesheet" href="css/styles.css?v=201">
 </head>
 <body>
 <div class="app">
@@ -38,10 +38,17 @@
         <div class="brand-sub">우리 아이 건강수첩 · Premium</div>
       </div>
     </div>
-    <button class="big-toggle" id="bigToggle" type="button" data-action="toggle-big" aria-pressed="false" aria-label="큰글씨 모드 켜고 끄기">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
-      <span>큰글씨</span>
-    </button>
+    <div class="top-actions">
+      <button class="big-toggle" id="bigToggle" type="button" data-action="toggle-big" aria-pressed="false" aria-label="큰글씨 모드 켜고 끄기">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+        <span>큰글씨</span>
+      </button>
+      <button class="bgm-toggle" id="bgmToggle" type="button" data-action="toggle-bgm" aria-pressed="false" aria-label="배경음악 켜기" title="배경음악 켜기">
+        <svg class="ic bgm-ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+        <svg class="ic bgm-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span class="bgm-label">음악</span>
+      </button>
+    </div>
   </header>
 
   <div class="pet-bar" id="petBar" role="tablist" aria-label="반려동물 선택"></div>
@@ -67,7 +74,7 @@
 <div id="toastRoot" class="toast-wrap" aria-live="polite"></div>
 <div id="lightboxRoot"></div>
 
-<script src="js/icons.js?v=200"></script>
-<script src="js/app.js?v=200"></script>
+<script src="js/icons.js?v=201"></script>
+<script src="js/app.js?v=201"></script>
 </body>
 </html>
