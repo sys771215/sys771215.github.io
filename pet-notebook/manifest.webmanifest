@@ -1,7 +1,7 @@
 {
   "name": "펫수첩 - 우리 아이 건강수첩",
   "short_name": "펫수첩",
-  "description": "식사·산책·배변·체중·접종 일정까지 한 곳에 차곡차곡. 가입 없이 바로 쓰는 반려동물 건강수첩.",
+  "description": "식사·산책·배변·체중·접종 일정부터 호흡수·급여량·진료실 요약까지. 가입 없이 바로 쓰는 반려동물 건강수첩.",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "theme_color": "#1F4E3D",
-  "background_color": "#FAF6F0",
+  "theme_color": "#163F32",
+  "background_color": "#FBF8F3",
   "categories": ["health", "lifestyle", "utilities"],
   "icons": [
     {

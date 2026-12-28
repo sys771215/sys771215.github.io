@@ -12,7 +12,7 @@
 
   var ICONS = window.PET_ICONS || {};
   var KEY = 'petnotebook.v1';
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '2.0.0';
 
   /* ---------- tiny helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -75,11 +75,36 @@
     play:   { label: '놀이', icon: 'gamepad-2',   color: '#6B934F', bg: '#EAF2E1', unit: '분' },
     water:  { label: '음수', icon: 'droplet',     color: '#3E7CA6', bg: '#E4F0F7', unit: 'ml' },
     weight: { label: '체중', icon: 'scale',       color: '#7A5BA6', bg: '#EEE8F7', unit: 'kg' },
+    med:    { label: '약·영양제', icon: 'pill',    color: '#6F5A9E', bg: '#EFEAF7', unit: '회' },
+    resp:   { label: '호흡수', icon: 'wind',      color: '#2F6F8F', bg: '#E3F0F5', unit: '회/분' },
     spend:  { label: '지출', icon: 'wallet',      color: '#B5532D', bg: '#FBEAE2', unit: '원' },
     photo:  { label: '사진', icon: 'camera',      color: '#B86A8C', bg: '#F9E8F0', unit: '' }
   };
   var QUICK_TYPES = ['meal', 'walk', 'potty', 'play', 'water', 'weight'];
-  var DETAIL_TYPES = ['meal', 'walk', 'potty', 'play', 'water', 'weight', 'spend'];
+  var DETAIL_TYPES = ['meal', 'walk', 'potty', 'play', 'water', 'weight', 'med', 'spend'];
+  var CARE_ITEMS = [
+    { key: 'breakfast', label: '아침 식사', icon: 'soup',       type: 'meal' },
+    { key: 'dinner',    label: '저녁 식사', icon: 'utensils',   type: 'meal' },
+    { key: 'walk',      label: '산책',      icon: 'footprints', type: 'walk' },
+    { key: 'med',       label: '약·영양제', icon: 'pill',       type: 'med' }
+  ];
+  var FOOD_ACT = {
+    dog: [
+      { k: 'growth',  label: '성장기 (1살 미만)',  short: '성장기',     f: function (m) { return m != null && m < 4 ? 3.0 : 2.0; } },
+      { k: 'adult_n', label: '성견 · 중성화',      short: '성견·중성화', f: function () { return 1.6; } },
+      { k: 'adult_i', label: '성견 · 미중성',      short: '성견·미중성', f: function () { return 1.8; } },
+      { k: 'diet',    label: '체중 감량',          short: '체중 감량',   f: function () { return 1.0; } },
+      { k: 'senior',  label: '노령기 (8살 이상)',  short: '노령기',     f: function () { return 1.4; } }
+    ],
+    cat: [
+      { k: 'growth',  label: '성장기 (1살 미만)',  short: '성장기',     f: function (m) { return m != null && m < 4 ? 2.5 : 2.0; } },
+      { k: 'adult_n', label: '성묘 · 중성화',      short: '성묘·중성화', f: function () { return 1.2; } },
+      { k: 'adult_i', label: '성묘 · 미중성',      short: '성묘·미중성', f: function () { return 1.4; } },
+      { k: 'diet',    label: '체중 감량',          short: '체중 감량',   f: function () { return 0.8; } },
+      { k: 'senior',  label: '노령기 (10살 이상)', short: '노령기',     f: function () { return 1.1; } }
+    ]
+  };
+  var FOOD_UNIT = { '100g': 100, 'kg': 1000 };
   var SPECIES = {
     dog:   { label: '강아지', icon: 'dog' },
     cat:   { label: '고양이', icon: 'cat' },
@@ -106,7 +131,8 @@
   var FILTERS = [
     { k: 'all', label: '전체' }, { k: 'meal', label: '식사' }, { k: 'walk', label: '산책' },
     { k: 'potty', label: '배변' }, { k: 'play', label: '놀이' }, { k: 'water', label: '음수' },
-    { k: 'weight', label: '체중' }, { k: 'spend', label: '지출' }, { k: 'photo', label: '사진' }
+    { k: 'weight', label: '체중' }, { k: 'med', label: '약·영양제' }, { k: 'resp', label: '호흡수' },
+    { k: 'spend', label: '지출' }, { k: 'photo', label: '사진' }
   ];
 
   /* ---------- state ---------- */
@@ -115,12 +141,13 @@
   var modalCtx = {};
   var pendingConfirm = null;
   var toastTimer = null;
+  var vetDays = 7;
 
   function blankRecord(o) {
-    return Object.assign({ id: uid('r'), petId: null, type: 'meal', ts: Date.now(), amount: null, spend: null, spendCat: null, memo: '', photo: null }, o || {});
+    return Object.assign({ id: uid('r'), petId: null, type: 'meal', ts: Date.now(), amount: null, spend: null, spendCat: null, memo: '', photo: null, care: null, by: null }, o || {});
   }
   function defaultState() {
-    return { version: 1, seeded: true, pets: [], records: [], schedules: [], activePetId: null, settings: { bigFont: false } };
+    return { version: 2, seeded: true, pets: [], records: [], schedules: [], activePetId: null, settings: { bigFont: false, caregiver: '나' } };
   }
 
   function seed() {
@@ -133,29 +160,37 @@
       id: S, sample: true, name: '또리', species: 'dog', breed: '포메라니안',
       birthDate: dateKey(addMonths(today, -15)), ageNote: '',
       gender: 'female', neutered: true, weight: 3.2,
-      photo: 'assets/pet-default-pom.png', createdAt: now.getTime() - 60 * 86400000
+      photo: 'assets/pet-default-pom.png', createdAt: now.getTime() - 60 * 86400000, feeding: null
     }];
 
     var records = [];
     function at(dayOffset, h, m) { var d = new Date(today); d.setDate(d.getDate() + dayOffset); d.setHours(h, m, 0, 0); return d.getTime(); }
     function todayAt(frac) { return today.getTime() + Math.max(20000, Math.floor(sinceMid * frac)); }
 
-    for (var i = 6; i >= 1; i--) {
+    // 6주치 돌봄 기록 — 최근 한 주는 음수·산책이 조금 줄어든 흐름 (진료실 요약 비교용)
+    for (var i = 41; i >= 1; i--) {
+      var recent = i <= 6;
       records.push(blankRecord({ petId: S, type: 'meal',  ts: at(-i, 7, 40),  amount: 80, memo: '아침 사료' }));
       records.push(blankRecord({ petId: S, type: 'meal',  ts: at(-i, 18, 30), amount: 80, memo: '저녁 사료' }));
-      records.push(blankRecord({ petId: S, type: 'walk',  ts: at(-i, 8, 20),  amount: i % 2 ? 30 : 40, memo: '동네 산책' }));
+      records.push(blankRecord({ petId: S, type: 'walk',  ts: at(-i, 8, 20),  amount: recent ? (i % 2 ? 30 : 25) : 42, memo: '동네 산책' }));
       records.push(blankRecord({ petId: S, type: 'potty', ts: at(-i, 8, 55),  memo: '소변' }));
-      records.push(blankRecord({ petId: S, type: 'water', ts: at(-i, 13, 0),  amount: 120, memo: '' }));
-      if (i % 2 === 0) records.push(blankRecord({ petId: S, type: 'play', ts: at(-i, 20, 10), amount: 15, memo: '공놀이' }));
+      records.push(blankRecord({ petId: S, type: 'water', ts: at(-i, 13, 0),  amount: recent ? 120 : 150, memo: '' }));
+      if (!recent) records.push(blankRecord({ petId: S, type: 'water', ts: at(-i, 18, 10), amount: 100, memo: '' }));
+      if (i % 2 === 0) records.push(blankRecord({ petId: S, type: 'play', ts: at(-i, 20, 10), amount: recent ? 15 : 20, memo: '공놀이' }));
       if (i % 3 !== 0) records.push(blankRecord({ petId: S, type: 'potty', ts: at(-i, 19, 45), memo: '대변' }));
+      if (i % 4 === 0) records.push(blankRecord({ petId: S, type: 'med', ts: at(-i, 9, 10), memo: '심장사상충 예방약' }));
     }
-    records.push(blankRecord({ petId: S, type: 'meal',  ts: todayAt(0.22), amount: 80, memo: '아침 사료' }));
+
+    records.push(blankRecord({ petId: S, type: 'meal',  ts: todayAt(0.22), amount: 80, memo: '아침 사료', care: 'breakfast', by: '나' }));
     records.push(blankRecord({ petId: S, type: 'potty', ts: todayAt(0.45), memo: '소변' }));
     records.push(blankRecord({ petId: S, type: 'water', ts: todayAt(0.66), amount: 100, memo: '' }));
-    records.push(blankRecord({ petId: S, type: 'walk',  ts: todayAt(0.88), amount: 25, memo: '동네 한 바퀴' }));
+    records.push(blankRecord({ petId: S, type: 'walk',  ts: todayAt(0.88), amount: 25, memo: '동네 한 바퀴', care: 'walk', by: '나' }));
 
-    [[-21, 3.5], [-17, 3.44], [-13, 3.4], [-9, 3.34], [-5, 3.3], [-1, 3.2]].forEach(function (w) {
+    [[-40, 3.62], [-36, 3.58], [-32, 3.55], [-28, 3.5], [-24, 3.46], [-20, 3.42], [-16, 3.39], [-12, 3.36], [-8, 3.3], [-4, 3.24], [-1, 3.2]].forEach(function (w) {
       records.push(blankRecord({ petId: S, type: 'weight', ts: at(w[0], 9, 0), amount: w[1], memo: '' }));
+    });
+    [[-18, 24], [-11, 24], [-5, 26], [-1, 23]].forEach(function (rp) {
+      records.push(blankRecord({ petId: S, type: 'resp', ts: at(rp[0], 22, 30), amount: rp[1], memo: '휴식 중 측정' }));
     });
 
     var spends = [
@@ -182,7 +217,7 @@
       { id: uid('s'), petId: S, cat: 'vaccine',    title: '종합백신 1차',       date: dk(-25), memo: '',            done: true, doneDate: dk(-25) }
     ];
 
-    return { version: 1, seeded: true, pets: pets, records: records, schedules: schedules, activePetId: S, settings: { bigFont: false } };
+    return { version: 2, seeded: true, pets: pets, records: records, schedules: schedules, activePetId: S, settings: { bigFont: false, caregiver: '나' } };
   }
 
   function normalizeState(raw) {
@@ -190,17 +225,18 @@
     var s = defaultState();
     if (!src || typeof src !== 'object') return s;
     s.pets = Array.isArray(src.pets) ? src.pets.filter(function (p) { return p && p.id; }).map(function (p) {
-      return Object.assign({ id: p.id, sample: !!p.sample, name: p.name || '이름 없음', species: SPECIES[p.species] ? p.species : 'other', breed: p.breed || '', birthDate: p.birthDate || '', ageNote: p.ageNote || '', gender: p.gender || '', neutered: !!p.neutered, weight: p.weight == null || p.weight === '' ? null : Number(p.weight), photo: p.photo || null, createdAt: p.createdAt || Date.now() }, {});
+      return Object.assign({ id: p.id, sample: !!p.sample, name: p.name || '이름 없음', species: SPECIES[p.species] ? p.species : 'other', breed: p.breed || '', birthDate: p.birthDate || '', ageNote: p.ageNote || '', gender: p.gender || '', neutered: !!p.neutered, weight: p.weight == null || p.weight === '' ? null : Number(p.weight), photo: p.photo || null, createdAt: p.createdAt || Date.now(), feeding: p.feeding || null }, {});
     }) : [];
     s.records = Array.isArray(src.records) ? src.records.filter(function (r) { return r && TYPES[r.type]; }).map(function (r) {
       var ts = typeof r.ts === 'string' ? Date.parse(r.ts) : Number(r.ts);
-      return Object.assign(blankRecord({}), r, { ts: isFinite(ts) ? ts : Date.now(), amount: r.amount == null || r.amount === '' ? null : Number(r.amount), spend: r.spend == null || r.spend === '' ? null : Number(r.spend), spendCat: r.spendCat || null, memo: r.memo || '', photo: r.photo || null });
+      return Object.assign(blankRecord({}), r, { ts: isFinite(ts) ? ts : Date.now(), amount: r.amount == null || r.amount === '' ? null : Number(r.amount), spend: r.spend == null || r.spend === '' ? null : Number(r.spend), spendCat: r.spendCat || null, memo: r.memo || '', photo: r.photo || null, care: r.care || null, by: r.by || null });
     }) : [];
     s.schedules = Array.isArray(src.schedules) ? src.schedules.filter(function (x) { return x && x.id && x.date; }).map(function (x) {
       return { id: x.id, petId: x.petId || null, cat: SCHED_CATS[x.cat] ? x.cat : 'other', title: x.title || '일정', date: x.date, memo: x.memo || '', done: !!x.done, doneDate: x.doneDate || null };
     }) : [];
     s.activePetId = src.activePetId || (s.pets[0] ? s.pets[0].id : null);
-    s.settings = Object.assign({ bigFont: false }, src.settings || {});
+    s.settings = Object.assign({ bigFont: false, caregiver: '나' }, src.settings || {});
+    if (!s.settings.caregiver) s.settings.caregiver = '나';
     s.seeded = true;
     return s;
   }
@@ -261,6 +297,8 @@
     if (r.type === 'meal') return trimNum(r.amount) + 'g';
     if (r.type === 'water') return trimNum(r.amount) + 'ml';
     if (r.type === 'walk' || r.type === 'play') return trimNum(r.amount) + '분';
+    if (r.type === 'resp') return trimNum(r.amount) + '회/분';
+    if (r.type === 'med') return trimNum(r.amount) + '회';
     return '';
   }
   function ddayBadge(dateStr, done) {
@@ -281,6 +319,575 @@
     out.push('<span class="badge">' + (pet.neutered ? icon('check') + '중성화 완료' : '중성화 전') + '</span>');
     if (pet.weight) out.push('<span class="badge">' + icon('scale') + trimNum(pet.weight) + 'kg</span>');
     return out.join('');
+  }
+
+  /* =========================================================
+     v2.0 helpers — clock, clipboard, care checklist, caregiver
+     ========================================================= */
+  function fmtClock(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function ageMonthsOf(birthDate) {
+    if (!birthDate) return null;
+    var b = parseDateKey(birthDate); var t = new Date();
+    var months = (t.getFullYear() - b.getFullYear()) * 12 + (t.getMonth() - b.getMonth());
+    if (t.getDate() < b.getDate()) months--;
+    return Math.max(0, months);
+  }
+  function caregiverName() { return (state && state.settings && state.settings.caregiver) || '나'; }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-2000px'; ta.style.left = '-2000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(fallbackCopy(text)); });
+        } else resolve(fallbackCopy(text));
+      } catch (e) { resolve(fallbackCopy(text)); }
+    });
+  }
+  function todayCareMap(petId) {
+    var tk = dateKey(new Date());
+    var map = {};
+    state.records.forEach(function (r) {
+      if (r.petId !== petId || !r.care) return;
+      if (dateKey(new Date(r.ts)) !== tk) return;
+      if (!map[r.care] || r.ts > map[r.care].ts) map[r.care] = r;
+    });
+    return map;
+  }
+  function careShareText(pet, map) {
+    var d = new Date();
+    var lines = ['[' + pet.name + ' 오늘 돌봄 현황 ' + (d.getMonth() + 1) + '/' + d.getDate() + ']'];
+    CARE_ITEMS.forEach(function (c) {
+      var r = map[c.key];
+      if (r) {
+        var by = r.by && r.by !== '나' ? ' · ' + r.by : '';
+        lines.push('✅ ' + c.label + ' (' + fmtClock(r.ts) + by + ')');
+      } else {
+        lines.push('⬜ ' + c.label);
+      }
+    });
+    lines.push('');
+    lines.push('펫수첩에서 공유했어요 🐾');
+    return lines.join('\n');
+  }
+  function toggleCare(key) {
+    var pet = activePet(); if (!pet) return;
+    var item = CARE_ITEMS.filter(function (c) { return c.key === key; })[0];
+    if (!item) return;
+    var map = todayCareMap(pet.id);
+    if (map[key]) {
+      var rid = map[key].id;
+      state.records = state.records.filter(function (r) { return r.id !== rid; });
+      save(); render();
+      toast(item.label + ' 체크를 풀었어요');
+      return;
+    }
+    var rec = blankRecord({ petId: pet.id, type: item.type, ts: Date.now(), amount: null, memo: item.label, care: key, by: caregiverName() });
+    state.records.push(rec);
+    if (!save()) { state.records = state.records.filter(function (r) { return r.id !== rec.id; }); return; }
+    render();
+    toast(item.label + ' 완료 · ' + fmtClock(rec.ts) + ' 기록했어요', {
+      action: '되돌리기',
+      onAction: function () {
+        state.records = state.records.filter(function (r) { return r.id !== rec.id; });
+        save(); render(); toast('방금 체크를 되돌렸어요');
+      }
+    });
+  }
+  function copyCareFlow() {
+    var pet = activePet(); if (!pet) return;
+    var text = careShareText(pet, todayCareMap(pet.id));
+    copyText(text).then(function (ok) {
+      if (ok) toast('오늘 돌봄 현황을 복사했어요 · 카카오톡에 붙여넣으세요', { duration: 3200 });
+      else toast('복사가 되지 않았어요. 잠시 후 다시 눌러 주세요.', { duration: 3200 });
+    });
+  }
+  function openCaregiverModal() {
+    modalCtx = { kind: 'caregiver' };
+    openModal('<div class="sheet-head"><h3>기록자 이름</h3><button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">' + icon('x') + '</button></div>' +
+      '<p class="caregiver-hint">돌봄 체크를 완료할 때 누가 기록했는지 이름으로 남아요. 예: 엄마, 아빠, 남편, 나</p>' +
+      '<form id="caregiverForm" novalidate><label class="field"><span>이름 (최대 10자)</span><input type="text" id="cg_name" maxlength="10" placeholder="예: 엄마" value="' + esc(caregiverName()) + '" autocomplete="off"></label>' +
+      '<div class="btn-row"><button type="button" class="btn btn-outline" data-action="close-modal">취소</button><button type="submit" class="btn btn-forest">저장</button></div></form>');
+  }
+  function saveCaregiver() {
+    var el = $('#cg_name'); var v = el ? String(el.value || '').trim().slice(0, 10) : '';
+    if (!v) v = '나';
+    state.settings.caregiver = v;
+    save(); closeModal(); render();
+    toast('기록자를 ' + v + '로 바꿨어요');
+  }
+
+  /* =========================================================
+     v2.0 호흡수 30초 탭 카운터
+     ========================================================= */
+  function respStatus(rate) {
+    if (rate < 30) return { cls: 'stable', label: '안정 범위', tip: '편안히 쉬는 중 정상 범위예요' };
+    if (rate < 35) return { cls: 'watch', label: '관찰 권장', tip: '조용한 상태에서 한 번 더 재어 보세요' };
+    return { cls: 'alert', label: '수의사 상담 권장', tip: '쉬는 중 반복되면 진료를 권해요' };
+  }
+  function respRingColor(cls) { return cls === 'stable' ? '#163F32' : (cls === 'watch' ? '#C99A32' : '#D4653F'); }
+  function respGuideHTML(activeCls) {
+    var rows = [
+      { cls: 'stable', range: '< 30회/분', name: '안정 범위', desc: '편안히 쉬는 중 정상 범위예요' },
+      { cls: 'watch',  range: '30~34회/분', name: '관찰 권장', desc: '조용한 상태에서 한 번 더 재어 보세요' },
+      { cls: 'alert',  range: '35회/분 이상', name: '수의사 상담 권장', desc: '쉬는 중 반복되면 진료를 권해요' }
+    ];
+    return rows.map(function (r) {
+      return '<div class="resp-guide-row g-' + r.cls + (activeCls === r.cls ? ' on' : '') + '"><span class="dot"></span><span class="rg-range">' + r.range + '</span><span><b>' + r.name + '</b> · ' + r.desc + '</span></div>';
+    }).join('');
+  }
+  function respModalHTML() {
+    var m = modalCtx;
+    return '<div class="sheet-head"><h3>호흡수 재기</h3><button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">' + icon('x') + '</button></div>' +
+      '<p class="resp-intro">아이가 잠들었거나 편히 쉬고 있을 때, <b>숨을 쉴 때마다</b> 가운데 원을 눌러 주세요. 누르면 바로 측정이 시작돼요.</p>' +
+      '<div class="seg-row two" role="group" aria-label="측정 시간">' +
+        '<button type="button" class="seg-btn' + (m.dur === 30 ? ' on' : '') + '" data-action="resp-dur" data-v="30">30초 측정</button>' +
+        '<button type="button" class="seg-btn' + (m.dur === 15 ? ' on' : '') + '" data-action="resp-dur" data-v="15">15초 빠른 측정</button>' +
+      '</div>' +
+      '<div class="resp-stage">' +
+        '<div class="resp-ring" id="respRing" style="--p:0"><button type="button" class="resp-tap" id="respTap" data-action="resp-tap" aria-label="숨 쉴 때마다 누르기">' +
+          '<span class="resp-count" id="respCount">0</span><span class="resp-label" id="respLabel">눌러서 시작</span></button></div>' +
+        '<div class="resp-time" id="respTime">' + m.dur + '초 동안 · 아직 시작 전</div>' +
+      '</div>' +
+      '<div class="resp-result" id="respResult" hidden></div>' +
+      '<div class="resp-guide" id="respGuide">' + respGuideHTML('') + '</div>' +
+      '<div class="btn-row resp-actions"><button type="button" class="btn btn-outline" data-action="resp-reset">' + icon('rotate-ccw') + ' 다시 재기</button>' +
+      '<button type="button" class="btn btn-primary" id="respSaveBtn" data-action="resp-save" disabled>' + icon('check') + ' 기록에 저장</button></div>' +
+      '<p class="resp-note">휴식 중 정상 범위는 보통 분당 15~30회예요. 이 도구는 진단이 아니라 보호자 기록을 돕는 참고용이에요.</p>';
+  }
+  function openRespModal() {
+    modalCtx = { kind: 'resp', dur: 30, count: 0, left: 30, running: false, done: false, timer: null, t0: 0, rate: null };
+    openModal(respModalHTML());
+  }
+  function respReset(dur) {
+    if (!modalCtx || modalCtx.kind !== 'resp') return;
+    if (modalCtx.timer) clearInterval(modalCtx.timer);
+    var d = dur || modalCtx.dur;
+    modalCtx = { kind: 'resp', dur: d, count: 0, left: d, running: false, done: false, timer: null, t0: 0, rate: null };
+    var sheet = $('#modalRoot .sheet');
+    if (sheet) sheet.innerHTML = respModalHTML();
+  }
+  function respPaint() {
+    var m = modalCtx; if (!m || m.kind !== 'resp') return;
+    var ring = $('#respRing'), cnt = $('#respCount'), lbl = $('#respLabel'), tm = $('#respTime');
+    if (!ring) return;
+    if (cnt) cnt.textContent = String(m.count);
+    ring.style.setProperty('--p', String(m.running ? Math.round((1 - m.left / m.dur) * 100) : 0));
+    if (tm) tm.innerHTML = m.running ? ('남은 시간 <b>' + m.left.toFixed(1) + '초</b><small>숨을 들이쉴 때마다 누르세요</small>') : (m.dur + '초 동안 · 아직 시작 전');
+    if (lbl) lbl.textContent = m.running ? '숨 횟수' : '눌러서 시작';
+  }
+  function respTap() {
+    var m = modalCtx; if (!m || m.kind !== 'resp' || m.done) return;
+    if (!m.running) {
+      m.running = true; m.t0 = Date.now(); m.left = m.dur;
+      m.timer = setInterval(respTick, 100);
+    }
+    m.count++;
+    var ring = $('#respRing');
+    if (ring) { ring.classList.remove('beat'); void ring.offsetWidth; ring.classList.add('beat'); }
+    respPaint();
+  }
+  function respTick() {
+    var m = modalCtx; if (!m || m.kind !== 'resp' || !m.running) return;
+    m.left = Math.max(0, m.dur - (Date.now() - m.t0) / 1000);
+    if (m.left <= 0) { m.left = 0; respFinish(); return; }
+    respPaint();
+  }
+  function respFinish() {
+    var m = modalCtx; if (!m || m.kind !== 'resp') return;
+    if (m.timer) { clearInterval(m.timer); m.timer = null; }
+    m.running = false; m.done = true;
+    var ring = $('#respRing'); if (ring) ring.classList.add('done');
+    var cnt = $('#respCount'), lbl = $('#respLabel'), tm = $('#respTime'), res = $('#respResult');
+    if (!m.count) {
+      m.rate = null;
+      if (cnt) cnt.textContent = '0';
+      if (lbl) lbl.textContent = '다시 재기';
+      if (tm) tm.innerHTML = m.dur + '초 동안 <b>0회</b><small>숨 횟수를 세지 못했어요</small>';
+      if (res) { res.className = 'resp-result watch'; res.hidden = false; res.innerHTML = '<div style="font-size:.84rem;font-weight:700;color:var(--muted)">숨 횟수가 기록되지 않았어요. 아래 <b>다시 재기</b>를 눌러 주세요.</div>'; }
+      return;
+    }
+    m.rate = Math.round(m.count * 60 / m.dur);
+    var st = respStatus(m.rate);
+    if (ring) ring.style.setProperty('--p', '100');
+    if (cnt) cnt.textContent = String(m.rate);
+    if (lbl) lbl.textContent = '회/분';
+    if (tm) tm.innerHTML = m.dur + '초 동안 <b>' + m.count + '회</b><small>측정 완료</small>';
+    if (res) {
+      res.className = 'resp-result ' + st.cls;
+      res.hidden = false;
+      res.innerHTML = '<div class="resp-rate"><b>' + m.rate + '</b><span>회/분</span></div>' +
+        '<div class="resp-verdict"><span class="delta-badge" style="background:' + respRingColor(st.cls) + ';color:#fff">' + st.label + '</span><small>' + st.tip + '</small></div>';
+    }
+    var guide = $('#respGuide'); if (guide) guide.innerHTML = respGuideHTML(st.cls);
+    var saveBtn = $('#respSaveBtn'); if (saveBtn) saveBtn.disabled = false;
+    var tap = $('#respTap'); if (tap) tap.setAttribute('aria-label', '측정 결과 ' + m.rate + '회/분');
+  }
+  function respSaveFlow() {
+    var m = modalCtx; if (!m || m.kind !== 'resp' || !m.done || !m.rate) return;
+    var pet = activePet(); if (!pet) return;
+    var rec = blankRecord({ petId: pet.id, type: 'resp', ts: Date.now(), amount: m.rate, memo: m.dur + '초 측정 · ' + m.count + '회' });
+    state.records.push(rec);
+    if (!save()) { state.records = state.records.filter(function (r) { return r.id !== rec.id; }); return; }
+    var st = respStatus(m.rate);
+    closeModal(); render();
+    toast('호흡수 ' + m.rate + '회/분을 기록했어요 · ' + st.label);
+  }
+
+  /* =========================================================
+     v2.0 맞춤 급여량·칼로리 계산기 (RER / DER)
+     ========================================================= */
+  function foodSpecies(d) { return d.species === 'cat' ? 'cat' : 'dog'; }
+  function foodAutoActivity(species, months, neutered) {
+    if (months != null) {
+      if (months < 12) return 'growth';
+      if (species === 'cat' && months >= 120) return 'senior';
+      if (species !== 'cat' && months >= 96) return 'senior';
+    }
+    return neutered ? 'adult_n' : 'adult_i';
+  }
+  function foodActOf(list, k) {
+    for (var i = 0; i < list.length; i++) if (list[i].k === k) return list[i];
+    return list[1];
+  }
+  function foodCalcFrom(d) {
+    var w = Number(d.weight);
+    if (!isFinite(w) || w <= 0) return null;
+    var sp = foodSpecies(d);
+    var list = FOOD_ACT[sp];
+    var act = foodActOf(list, d.activity);
+    var std = list[1];
+    var rer = 70 * Math.pow(w, 0.75);
+    var factor = act.f(d.ageMonths);
+    var stdFactor = std.f(d.ageMonths);
+    var der = rer * factor;
+    var kcal = Number(d.kcal);
+    var per = FOOD_UNIT[d.kcalUnit] || 100;
+    var kcal100 = (isFinite(kcal) && kcal > 0) ? kcal / per * 100 : null;
+    var grams = kcal100 ? der / kcal100 * 100 : null;
+    var meals = Math.max(1, Number(d.meals) || 2);
+    return { w: w, sp: sp, act: act, std: std, rer: rer, factor: factor, stdFactor: stdFactor, der: der, kcal100: kcal100, grams: grams, perMeal: grams != null ? grams / meals : null, meals: meals };
+  }
+  function fmtG(g) { if (g == null || !isFinite(g)) return '—'; return g >= 100 ? String(Math.round(g)) : String(Math.round(g * 10) / 10); }
+  function foodOutHTML(d) {
+    var c = foodCalcFrom(d);
+    if (!c) return '<div class="food-empty">' + icon('scale') + ' 몸무게를 입력하면 칼로리와 급여량을 바로 계산해 드려요.</div>';
+    var diffPct = Math.round((c.factor / c.stdFactor - 1) * 100);
+    var cmp;
+    if (diffPct === 0) cmp = '<b>' + c.std.short + ' 표준 유지량</b> 기준이에요.';
+    else if (diffPct < 0) cmp = c.std.short + ' 표준 유지량보다 <b>' + Math.abs(diffPct) + '% 적은</b> ' + c.act.short + ' 기준이에요.';
+    else cmp = c.std.short + ' 표준 유지량보다 <b>' + diffPct + '% 많은</b> ' + c.act.short + ' 기준이에요.';
+    return '<div class="food-out">' +
+      '<div class="fo-label">1일 권장 칼로리</div>' +
+      '<div class="fo-num"><b class="fo-kcal">' + Math.round(c.der) + '</b><span>kcal</span></div>' +
+      '<div class="fo-sub">RER ' + Math.round(c.rer) + ' kcal × ' + c.factor.toFixed(1) + ' (' + c.act.short + ')</div>' +
+      '<div class="food-out-grid">' +
+        '<div><small>하루 총 급여량</small><b class="fo-grams">' + fmtG(c.grams) + '<em>g</em></b></div>' +
+        '<div><small>한 끼 (' + c.meals + '회)</small><b class="fo-meal">' + fmtG(c.perMeal) + '<em>g</em></b></div>' +
+      '</div>' +
+      '<div class="food-compare">' + cmp + ' 사료 <b>' + (c.kcal100 != null ? Math.round(c.kcal100 * 10) / 10 + ' kcal/100g' : '—') + '</b> 기준</div>' +
+    '</div>';
+  }
+  function renderFoodModal() {
+    var m = modalCtx; if (!m || m.kind !== 'food') return;
+    var d = m.draft;
+    var pet = activePet();
+    var list = FOOD_ACT[foodSpecies(d)];
+    var sp = SPECIES[pet.species] || SPECIES.other;
+    var area = sp.label + (pet.breed ? ' · ' + pet.breed : '');
+    var html = '<div class="sheet-head"><h3>맞춤 급여량·칼로리 계산기</h3><button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">' + icon('x') + '</button></div>' +
+      '<div class="food-top">' + icon('sparkles') + '<span><b>' + esc(pet.name) + '</b> 프로필(' + esc(area) + (d.ageMonths != null ? ' · ' + esc(ageText(pet.birthDate)) : '') + (d.neutered ? ' · 중성화' : '') + ')로 기본값을 채웠어요.</span></div>' +
+      '<div class="food-field"><span>몸무게</span><div class="input-unit"><input type="number" id="f_weight" data-food="weight" inputmode="decimal" step="0.1" min="0" placeholder="예: 3.2" value="' + esc(String(d.weight)) + '"><em>kg</em></div></div>' +
+      '<div class="food-field"><span>활동 단계</span><div class="food-mini-chips">' +
+        list.map(function (a) { return '<button type="button" class="chip' + (d.activity === a.k ? ' on' : '') + '" data-action="food-act" data-v="' + a.k + '">' + a.short + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="food-field"><span>사료 열량</span><div class="food-unit-row">' +
+        '<div class="input-unit"><input type="number" id="f_kcal" data-food="kcal" inputmode="decimal" step="10" min="0" placeholder="예: 350" value="' + esc(String(d.kcal)) + '"><em>' + (d.kcalUnit === 'kg' ? 'kcal/kg' : 'kcal/100g') + '</em></div>' +
+        '<div class="food-mini-chips food-unit-chips">' +
+          '<button type="button" class="chip' + (d.kcalUnit === '100g' ? ' on' : '') + '" data-action="food-unit" data-v="100g">/100g</button>' +
+          '<button type="button" class="chip' + (d.kcalUnit === 'kg' ? ' on' : '') + '" data-action="food-unit" data-v="kg">/kg</button>' +
+        '</div>' +
+      '</div></div>' +
+      '<div class="food-field"><span>하루 급여 횟수</span><div class="food-mini-chips">' +
+        [2, 3].map(function (n) { return '<button type="button" class="chip' + (Number(d.meals) === n ? ' on' : '') + '" data-action="food-meals" data-v="' + n + '">' + n + '회</button>'; }).join('') +
+      '</div></div>' +
+      '<div id="foodOutWrap">' + foodOutHTML(d) + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-outline" data-action="food-copy">' + icon('copy') + ' 식사 메모로 복사</button>' +
+      '<button type="button" class="btn btn-primary" data-action="food-save">' + icon('check') + ' 급여 기준 저장</button></div>' +
+      '<p class="food-note">RER(안정 시 에너지) = 70 × 몸무게(kg)^0.75, DER(1일 필요 열량) = RER × 활동 계수(AAHA·WSAVA 지침 참고). 실제 급여량은 체형과 활동량을 보며 조금씩 조절해 주세요.</p>';
+    openModal(html);
+  }
+  function openFoodModal() {
+    var pet = activePet(); if (!pet) return;
+    var saved = pet.feeding && typeof pet.feeding === 'object' ? pet.feeding : null;
+    var months = ageMonthsOf(pet.birthDate);
+    var species = pet.species === 'cat' ? 'cat' : 'dog';
+    var draft = {
+      weight: String((saved && saved.weight) || pet.weight || ''),
+      species: species,
+      neutered: !!pet.neutered,
+      ageMonths: months,
+      activity: (saved && saved.activity) || foodAutoActivity(species, months, !!pet.neutered),
+      kcal: (saved && saved.kcal) || '350',
+      kcalUnit: (saved && saved.kcalUnit) || '100g',
+      meals: (saved && saved.meals) || 2
+    };
+    modalCtx = { kind: 'food', draft: draft, saved: saved };
+    renderFoodModal();
+  }
+  function syncFoodDraft() {
+    if (!modalCtx || modalCtx.kind !== 'food') return;
+    var d = modalCtx.draft;
+    var w = $('#f_weight'); if (w) d.weight = w.value;
+    var k = $('#f_kcal'); if (k) d.kcal = k.value;
+  }
+  function updateFoodOutputs() {
+    if (!modalCtx || modalCtx.kind !== 'food') return;
+    var wrap = $('#foodOutWrap'); if (wrap) wrap.innerHTML = foodOutHTML(modalCtx.draft);
+  }
+  function foodCopyText(pet, d) {
+    var c = foodCalcFrom(d); if (!c) return null;
+    return ['[' + pet.name + ' 하루 급여 기준]',
+      '· 1일 권장 열량: ' + Math.round(c.der) + ' kcal (' + c.act.short + ' ' + c.factor.toFixed(1) + '배 · RER ' + Math.round(c.rer) + ' kcal)',
+      (c.kcal100 != null ? '· ' + (Math.round(c.kcal100 * 10) / 10) + ' kcal/100g 사료 기준: 하루 ' + fmtG(c.grams) + 'g · 한 끼 ' + fmtG(c.perMeal) + 'g (' + c.meals + '회)' : '· 사료 열량을 입력하면 급여량(g)을 계산해 드려요.'),
+      '· 몸무게 ' + trimNum(c.w) + 'kg',
+      '펫수첩 급여량 계산기'].join('\n');
+  }
+  function foodCopyFlow() {
+    var pet = activePet(); if (!pet) return;
+    syncFoodDraft();
+    var text = foodCopyText(pet, modalCtx.draft);
+    if (!text) { toast('먼저 몸무게를 입력해 주세요'); return; }
+    copyText(text).then(function (ok) {
+      if (ok) toast('급여 기준을 복사했어요 · 메모에 붙여넣어 보세요', { duration: 3000 });
+      else toast('복사가 되지 않았어요. 잠시 후 다시 눌러 주세요.');
+    });
+  }
+  function foodSaveFlow() {
+    var pet = activePet(); if (!pet) return;
+    syncFoodDraft();
+    var d = modalCtx.draft;
+    var c = foodCalcFrom(d);
+    if (!c) { toast('먼저 몸무게를 입력해 주세요'); return; }
+    pet.feeding = { weight: c.w, activity: d.activity, activityShort: c.act.short, kcal: String(d.kcal), kcalUnit: d.kcalUnit, meals: c.meals, der: Math.round(c.der), grams: Math.round(c.grams * 10) / 10, perMeal: Math.round(c.perMeal * 10) / 10, at: Date.now() };
+    if (save()) toast(pet.name + ' 급여 기준을 저장했어요 · 하루 ' + fmtG(c.grams) + 'g');
+  }
+
+  /* =========================================================
+     v2.0 진료실 요약 1장 (Vet Visit Summary)
+     ========================================================= */
+  function aggPeriod(recs, fromTs, toTs) {
+    var o = { n: 0, activeDays: 0, mealN: 0, mealG: 0, mealGc: 0, waterN: 0, waterMl: 0, waterC: 0, walkN: 0, walkMin: 0, walkC: 0, pottyN: 0, playN: 0, playMin: 0, playC: 0, medN: 0, respSum: 0, respN: 0, weightLast: null, weightFirst: null, weightN: 0 };
+    var daySet = {};
+    recs.forEach(function (r) {
+      if (r.ts < fromTs || r.ts >= toTs) return;
+      o.n++;
+      if (r.type !== 'spend' && r.type !== 'photo') daySet[dateKey(new Date(r.ts))] = 1;
+      if (r.type === 'meal') { o.mealN++; if (r.amount != null) { o.mealG += Number(r.amount); o.mealGc++; } }
+      else if (r.type === 'water') { o.waterN++; if (r.amount != null) { o.waterMl += Number(r.amount); o.waterC++; } }
+      else if (r.type === 'walk') { o.walkN++; if (r.amount != null) { o.walkMin += Number(r.amount); o.walkC++; } }
+      else if (r.type === 'potty') o.pottyN++;
+      else if (r.type === 'play') { o.playN++; if (r.amount != null) { o.playMin += Number(r.amount); o.playC++; } }
+      else if (r.type === 'med') o.medN++;
+      else if (r.type === 'resp') { if (r.amount != null) { o.respSum += Number(r.amount); o.respN++; } }
+      else if (r.type === 'weight') { if (r.amount != null) { o.weightN++; if (o.weightFirst == null) o.weightFirst = Number(r.amount); o.weightLast = Number(r.amount); } }
+    });
+    o.activeDays = Object.keys(daySet).length;
+    return o;
+  }
+  function buildVetSummary(pet, days) {
+    var recs = state.records.filter(function (r) { return r.petId === pet.id; }).sort(function (a, b) { return a.ts - b.ts; });
+    var today = startOfDay(new Date());
+    var curTo = addDays(today, 1).getTime();
+    var curFrom = addDays(today, -(days - 1)).getTime();
+    var prevFrom = addDays(today, -(days * 2 - 1)).getTime();
+    var cur = aggPeriod(recs, curFrom, curTo);
+    var prev = aggPeriod(recs, prevFrom, curFrom);
+    var curDays = cur.activeDays || days, prevDays = prev.activeDays || days;
+    var deltas = [];
+    var push = function (o) { deltas.push(o); };
+
+    if (cur.waterC && prev.waterC) {
+      var cw = cur.waterMl / curDays, pw = prev.waterMl / prevDays, dw = (cw - pw) / pw * 100;
+      if (Math.abs(dw) >= 20) push({ icon: 'droplet', pct: dw, title: '음수량이 평소보다 ' + Math.abs(Math.round(dw)) + '% ' + (dw < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 하루 평균 ' + Math.round(pw) + 'ml → 최근 ' + Math.round(cw) + 'ml', status: 'watch', badge: '확인해 보세요' });
+    }
+    if (cur.mealGc && prev.mealGc) {
+      var cm = cur.mealG / curDays, pm = prev.mealG / prevDays, dm = (cm - pm) / pm * 100;
+      if (Math.abs(dm) >= 15) push({ icon: 'soup', pct: dm, title: '급여량이 평소보다 ' + Math.abs(Math.round(dm)) + '% ' + (dm < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 하루 평균 ' + Math.round(pm) + 'g → 최근 ' + Math.round(cm) + 'g', status: 'watch', badge: '확인해 보세요' });
+    }
+    if (cur.walkC && prev.walkC) {
+      var cwk = cur.walkMin / curDays, pwk = prev.walkMin / prevDays, dwk = (cwk - pwk) / pwk * 100;
+      if (Math.abs(dwk) >= 20) push({ icon: 'footprints', pct: dwk, title: '산책 시간이 평소보다 ' + Math.abs(Math.round(dwk)) + '% ' + (dwk < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 하루 평균 ' + Math.round(pwk) + '분 → 최근 ' + Math.round(cwk) + '분', status: 'watch', badge: '확인해 보세요' });
+    }
+    if (cur.playC && prev.playC) {
+      var cpl = cur.playMin / curDays, ppl = prev.playMin / prevDays, dpl = (cpl - ppl) / ppl * 100;
+      if (Math.abs(dpl) >= 25) push({ icon: 'gamepad-2', pct: dpl, title: '놀이 시간이 평소보다 ' + Math.abs(Math.round(dpl)) + '% ' + (dpl < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 하루 평균 ' + Math.round(ppl) + '분 → 최근 ' + Math.round(cpl) + '분', status: 'watch', badge: '확인해 보세요' });
+    }
+    if (cur.pottyN && prev.pottyN) {
+      var cpt = cur.pottyN / curDays, ppt = prev.pottyN / prevDays, dpt = (cpt - ppt) / ppt * 100;
+      if (Math.abs(dpt) >= 30) push({ icon: 'toilet', pct: dpt, title: '배변 횟수가 평소보다 ' + Math.abs(Math.round(dpt)) + '% ' + (dpt < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 하루 평균 ' + ppt.toFixed(1) + '회 → 최근 ' + cpt.toFixed(1) + '회', status: 'watch', badge: '확인해 보세요' });
+    }
+    if (cur.weightLast != null && prev.weightLast != null) {
+      var dwg = cur.weightLast - prev.weightLast, dwp = dwg / prev.weightLast * 100;
+      if (Math.abs(dwp) >= 3) push({ icon: 'scale', pct: dwp, title: '체중이 ' + trimNum(Math.abs(dwg)) + 'kg ' + (dwg < 0 ? '줄었어요' : '늘었어요'), sub: '지난 기간 ' + trimNum(prev.weightLast) + 'kg → 최근 ' + trimNum(cur.weightLast) + 'kg (' + Math.abs(dwp).toFixed(1) + '%)', status: Math.abs(dwp) >= 5 ? 'alert' : 'watch', badge: Math.abs(dwp) >= 5 ? '수의사와 상담' : '확인해 보세요' });
+    }
+    if (cur.respN) {
+      var cra = cur.respSum / cur.respN;
+      if (cra >= 35) push({ icon: 'wind', pct: 0, title: '평균 호흡수가 ' + Math.round(cra) + '회/분으로 높아요', sub: '쉬는 중 35회/분 이상이 반복되면 수의사 선생님께 상담해 보세요.', status: 'alert', badge: '수의사 상담 권장' });
+      else if (prev.respN) {
+        var pra = prev.respSum / prev.respN, dr = (cra - pra) / pra * 100;
+        if (Math.abs(dr) >= 15) push({ icon: 'wind', pct: dr, title: '평균 호흡수가 평소보다 ' + Math.abs(Math.round(dr)) + '% ' + (dr < 0 ? '낮아요' : '높아요'), sub: '지난 기간 ' + Math.round(pra) + '회/분 → 최근 ' + Math.round(cra) + '회/분', status: 'watch', badge: '확인해 보세요' });
+      }
+    }
+    deltas.sort(function (a, b) { var sa = a.status === 'alert' ? 0 : 1, sb = b.status === 'alert' ? 0 : 1; if (sa !== sb) return sa - sb; return Math.abs(b.pct || 0) - Math.abs(a.pct || 0); });
+
+    var tiles = [
+      { icon: 'scale', label: '체중', c: '#7A5BA6', val: cur.weightLast != null ? trimNum(cur.weightLast) : '—', unit: cur.weightLast != null ? 'kg' : '', sub: cur.weightN ? '최근 기록 ' + cur.weightN + '회' : '기록 없음' },
+      { icon: 'soup', label: '식사', c: '#D4653F', val: cur.mealN ? (cur.mealN / curDays).toFixed(1) : '—', unit: cur.mealN ? '회/일' : '', sub: cur.mealGc ? '하루 평균 ' + Math.round(cur.mealG / curDays) + 'g' : '급여량 미기록' },
+      { icon: 'droplet', label: '음수', c: '#3E7CA6', val: cur.waterC ? String(Math.round(cur.waterMl / curDays)) : '—', unit: cur.waterC ? 'ml/일' : '', sub: cur.waterN ? '하루 ' + (cur.waterN / curDays).toFixed(1) + '회' : '기록 없음' },
+      { icon: 'footprints', label: '산책', c: '#163F32', val: cur.walkC ? String(Math.round(cur.walkMin / curDays)) : '—', unit: cur.walkC ? '분/일' : '', sub: cur.walkN ? '하루 ' + (cur.walkN / curDays).toFixed(1) + '회' : '기록 없음' },
+      { icon: 'toilet', label: '배변', c: '#8A6A3B', val: cur.pottyN ? (cur.pottyN / curDays).toFixed(1) : '—', unit: cur.pottyN ? '회/일' : '', sub: '소변·대변 합계' },
+      { icon: 'wind', label: '호흡수', c: '#2F6F8F', val: cur.respN ? String(Math.round(cur.respSum / cur.respN)) : '—', unit: cur.respN ? '회/분' : '', sub: cur.respN ? respStatus(cur.respSum / cur.respN).label : '측정 기록 없음' }
+    ];
+    return { cur: cur, prev: prev, deltas: deltas, tiles: tiles, recCount: cur.n, days: days, from: curFrom, to: curTo, hasPrev: prev.n > 0 };
+  }
+  function vetHTML(pet, days) {
+    var s = buildVetSummary(pet, days);
+    var fromD = new Date(s.from), toD = new Date(s.to - 1);
+    var sp = SPECIES[pet.species] || SPECIES.other;
+    var age = pet.birthDate ? ageText(pet.birthDate) : (pet.ageNote || '');
+    var metaParts = [sp.label + (pet.breed ? ' · ' + pet.breed : '')];
+    if (age) metaParts.push(age);
+    if (pet.weight) metaParts.push(trimNum(pet.weight) + 'kg');
+    var avatar = pet.photo ? '<img src="' + esc(pet.photo) + '" alt="">' : icon(sp.icon);
+    var deltaHTML;
+    if (s.deltas.length) {
+      deltaHTML = '<div class="delta-list">' + s.deltas.map(function (dd) {
+        return '<div class="delta-item ' + dd.status + '">' +
+          '<span class="delta-ic">' + icon(dd.icon) + '</span>' +
+          '<span class="delta-main"><span class="delta-title" style="display:block">' + esc(dd.title) + '</span><span class="delta-sub" style="display:block">' + esc(dd.sub) + '</span></span>' +
+          '<span class="delta-badge">' + dd.badge + '</span>' +
+        '</div>';
+      }).join('') + '</div>';
+    } else if (!s.hasPrev) {
+      deltaHTML = '<div class="delta-list"><div class="delta-item stable"><span class="delta-ic">' + icon('clock') + '</span><span class="delta-main"><span class="delta-title" style="display:block">지난 기간 기록이 아직 없어요</span><span class="delta-sub" style="display:block">기록이 쌓이면 평소와 달라진 점을 자동으로 정리해 드려요.</span></span></div></div>';
+    } else {
+      deltaHTML = '<div class="delta-list"><div class="delta-item stable"><span class="delta-ic">' + icon('check') + '</span><span class="delta-main"><span class="delta-title" style="display:block">평소와 비슷하게 유지되고 있어요</span><span class="delta-sub" style="display:block">지난 ' + days + '일과 비교해 눈에 띄는 변화가 없어요.</span></span><span class="delta-badge">안정적</span></div></div>';
+    }
+    var tileHTML = '<div class="vet-grid">' + s.tiles.map(function (t) {
+      return '<div class="vet-tile"><div class="vet-tile-top" style="--c:' + t.c + '">' + icon(t.icon) + t.label + '</div>' +
+        '<div class="vet-tile-val">' + esc(t.val) + (t.unit ? '<small>' + t.unit + '</small>' : '') + '</div>' +
+        '<div class="vet-tile-sub">' + esc(t.sub) + '</div></div>';
+    }).join('') + '</div>';
+    return '<div class="vet-page"><div class="vet-sheet">' +
+      '<header class="vet-top"><div><span class="vet-kicker">VET VISIT SUMMARY</span><h2>진료실 요약 1장</h2></div>' +
+        '<button type="button" class="vet-close" data-action="close-vet" aria-label="닫기">' + icon('x') + '</button></header>' +
+      '<div class="vet-body">' +
+        '<section class="vet-hero">' +
+          '<div class="vet-pet"><div class="vet-avatar">' + avatar + '</div><div><h3>' + esc(pet.name) + '</h3><p>' + esc(metaParts.join(' · ')) + '</p></div></div>' +
+          '<div class="vet-meta">최근 ' + days + '일 · ' + (fromD.getMonth() + 1) + '/' + fromD.getDate() + '(' + WD[fromD.getDay()] + ') ~ ' + (toD.getMonth() + 1) + '/' + toD.getDate() + '(' + WD[toD.getDay()] + ') · 기록 ' + s.recCount + '건</div>' +
+          '<div class="seg-row two" role="group" aria-label="기간 선택">' +
+            '<button type="button" class="seg-btn' + (days === 7 ? ' on' : '') + '" data-action="vet-period" data-days="7">최근 7일</button>' +
+            '<button type="button" class="seg-btn' + (days === 30 ? ' on' : '') + '" data-action="vet-period" data-days="30">최근 30일</button>' +
+          '</div>' +
+        '</section>' +
+        '<section class="vet-section"><h4>' + icon('heart-pulse') + '평소 대비 달라진 점<small>지난 ' + days + '일과 비교</small></h4>' + deltaHTML + '</section>' +
+        '<section class="vet-section"><h4>' + icon('list-checks') + '최근 ' + days + '일 기록 요약</h4>' + tileHTML + '</section>' +
+        '<p class="vet-disclaimer">' + icon('info') + '<span>이 요약은 진단을 대신하지 않으며, 보호자가 기록한 원본을 정리한 자료입니다. 아이 상태가 걱정되면 수의사 선생님과 상담해 주세요.</span></p>' +
+      '</div>' +
+      '<div class="vet-bar">' +
+        '<button type="button" class="btn btn-forest" data-action="vet-print">' + icon('printer') + ' 인쇄 / PDF 저장</button>' +
+        '<button type="button" class="btn btn-outline" data-action="vet-copy">' + icon('copy') + ' 카톡 전송용 텍스트 복사</button>' +
+      '</div>' +
+    '</div></div>';
+  }
+  function renderVet() {
+    var pet = activePet();
+    var root = $('#vetRoot');
+    if (!pet || !root) return;
+    root.innerHTML = vetHTML(pet, vetDays);
+    document.body.classList.add('vet-open');
+    var page = root.querySelector('.vet-page'); if (page) page.scrollTop = 0;
+  }
+  function openVetSummary(days) {
+    if (!activePet()) return;
+    vetDays = days || 7;
+    renderVet();
+  }
+  function closeVetSummary() {
+    var root = $('#vetRoot'); if (root) root.innerHTML = '';
+    document.body.classList.remove('vet-open');
+  }
+  function vetCopyText(pet, days) {
+    var s = buildVetSummary(pet, days);
+    var fromD = new Date(s.from), toD = new Date(s.to - 1);
+    var lines = ['[' + pet.name + ' 진료실 요약 · 최근 ' + days + '일 (' + (fromD.getMonth() + 1) + '/' + fromD.getDate() + '~' + (toD.getMonth() + 1) + '/' + toD.getDate() + ')]'];
+    s.tiles.forEach(function (t) {
+      if (t.val === '—') return;
+      lines.push('· ' + t.label + ': ' + t.val + t.unit + (t.sub && t.sub !== '기록 없음' ? ' (' + t.sub + ')' : ''));
+    });
+    lines.push('');
+    lines.push('[평소 대비 달라진 점]');
+    if (s.deltas.length) s.deltas.forEach(function (dd) { lines.push('· ' + dd.title + ' — ' + dd.sub); });
+    else if (!s.hasPrev) lines.push('· 지난 기간 기록이 없어 비교하지 못했어요.');
+    else lines.push('· 지난 기간과 비교해 눈에 띄는 변화가 없어요.');
+    lines.push('');
+    lines.push('※ 진단을 대신하지 않으며, 보호자가 기록한 원본을 정리한 자료입니다.');
+    return lines.join('\n');
+  }
+  function vetCopyFlow() {
+    var pet = activePet(); if (!pet) return;
+    copyText(vetCopyText(pet, vetDays)).then(function (ok) {
+      if (ok) toast('진료실 요약을 복사했어요 · 카카오톡에 붙여넣으세요', { duration: 3000 });
+      else toast('복사가 되지 않았어요. 잠시 후 다시 눌러 주세요.');
+    });
+  }
+
+  /* =========================================================
+     v2.0 펫수첩 PRO sheet (정직한 요금 안내 — 실제 결제 없음)
+     ========================================================= */
+  function proRow(label, free, pro) {
+    var yes = function (on, gold) { return on ? '<span class="pc-cell pc-yes' + (gold ? ' gold' : '') + '">' + icon('check') + '</span>' : '<span class="pc-cell pc-no">' + icon('x') + '</span>'; };
+    return '<div class="pc-row"><span>' + label + '</span>' + yes(free, false) + yes(pro, true) + '</div>';
+  }
+  function openProModal() {
+    var rows = [
+      ['1탭 기록 · 타임라인 · 사진 일기', true, true],
+      ['접종·검진 일정 D-day · 캘린더(.ics)', true, true],
+      ['통계 그래프 · CSV/JSON 백업', true, true],
+      ['가족 돌봄 체크보드 · 카톡 현황 공유', false, true],
+      ['진료실 요약 1장 (인쇄·PDF·텍스트)', false, true],
+      ['호흡수 30초 측정·기록', false, true],
+      ['맞춤 급여량·칼로리 계산기', false, true],
+      ['새 케어 도구 우선 공개', false, true]
+    ];
+    var html = '<div class="pro-sheet">' +
+      '<div class="pro-hero"><div class="pro-hero-top"><span class="pro-brand"><span class="pro-crown">' + icon('crown') + '</span>PET NOTEBOOK PRO</span>' +
+        '<button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">' + icon('x') + '</button></div>' +
+        '<h2>펫수첩 PRO</h2><p>우리 아이의 평소를 기억하고, 진료실에서 바로 보여 주세요.</p></div>' +
+      '<div class="pro-body">' +
+        '<div class="pro-plans">' +
+          '<div class="pro-plan"><span class="pp-name">월간</span><b>3,900<em>원/월</em></b><small>부담 없이 시작해요</small></div>' +
+          '<div class="pro-plan featured"><span class="pro-tag">추천</span><span class="pp-name">연간</span><b>39,000<em>원/년</em></b><small>월 3,250원 꼴 · 2개월 무료</small></div>' +
+        '</div>' +
+        '<div class="pro-compare">' +
+          '<div class="pc-row head"><span>기능</span><span class="pc-h">무료</span><span class="pc-h gold">PRO</span></div>' +
+          rows.map(function (r) { return proRow(r[0], r[1], r[2]); }).join('') +
+        '</div>' +
+        '<div class="pro-notice">' + icon('lock') + '<div><b>지금은 결제가 일어나지 않아요</b><p>Google Play 정식 출시 후 앱 안에서 <b>Google Play 인앱 결제</b>로 PRO가 열려요. 출시 전인 지금 웹 버전에서는 PRO 기능을 모두 먼저 무료로 써 보실 수 있고, 어떤 요금도 청구되지 않아요.</p></div></div>' +
+        '<button type="button" class="btn btn-forest btn-block pro-cta" data-action="close-modal">확인</button>' +
+      '</div></div>';
+    openModal(html);
   }
 
   /* ---------- charts (pure SVG) ---------- */
@@ -447,6 +1054,30 @@
         '<span>' + T.label + '</span></button>';
     }).join('');
 
+    var careMap = todayCareMap(pet.id);
+    var careHTML = '<div class="card care-card"><div class="care-grid">' + CARE_ITEMS.map(function (c) {
+      var r = careMap[c.key];
+      var done = !!r;
+      var T = TYPES[c.type];
+      var status = done ? (fmtClock(r.ts) + ' 완료' + (r.by ? ' · ' + esc(r.by) : '')) : '아직이에요';
+      return '<button type="button" class="care-item' + (done ? ' done' : '') + '" data-action="toggle-care" data-key="' + c.key + '" aria-pressed="' + done + '">' +
+        '<span class="care-ic" style="--c:' + T.color + ';--bg:' + T.bg + '">' + icon(c.icon) + '</span>' +
+        '<span class="care-txt"><b>' + c.label + '</b><small>' + status + '</small></span>' +
+        '<span class="care-check">' + (done ? icon('check') : '') + '</span>' +
+      '</button>';
+    }).join('') + '</div>' +
+      '<button type="button" class="btn btn-forest care-share" data-action="copy-care">' + icon('message-circle') + ' 가족에게 오늘 현황 복사</button></div>';
+
+    var toolsHTML = '<div class="tool-grid">' +
+      '<button type="button" class="tool-card tool-feature" data-action="open-vet-summary">' +
+        '<span class="tool-badge">' + icon('sparkles') + ' 수의사 선생님께 보여주세요</span>' +
+        '<span class="tool-feature-row"><span class="tool-ic">' + icon('clipboard-list') + '</span><span><b>진료실 요약 1장</b><small>평소와 달라진 점을 자동으로 정리해 인쇄·카톡 전송</small></span></span>' +
+        '<span class="tool-go">요약 만들기 ' + icon('arrow-right') + '</span>' +
+      '</button>' +
+      '<button type="button" class="tool-card" data-action="open-resp"><span class="tool-ic">' + icon('wind') + '</span><b>호흡수 재기</b><small>30초 탭으로 분당 호흡수를 재요</small></button>' +
+      '<button type="button" class="tool-card" data-action="open-food"><span class="tool-ic">' + icon('calculator') + '</span><b>급여량 계산기</b><small>' + esc(pet.name) + ' 몸무게로 칼로리·그램 계산</small></button>' +
+    '</div>';
+
     var schedHTML = openS.length ? '<div class="card list-card">' + openS.map(function (s) {
       var c = SCHED_CATS[s.cat] || SCHED_CATS.other;
       return '<button type="button" class="row-item row-btn" data-action="edit-sched" data-id="' + esc(s.id) + '">' +
@@ -465,20 +1096,33 @@
 
     return '' +
       '<section class="card hero">' +
-        '<div class="hero-top">' +
-          '<div class="hero-photo">' + heroPhoto + '</div>' +
-          '<div class="hero-info">' +
-            '<div class="hero-name-row"><h1 class="hero-name">' + esc(pet.name) + '</h1>' +
-              '<button type="button" class="icon-btn" data-action="edit-pet" aria-label="프로필 수정">' + icon('pencil') + '</button></div>' +
-            '<div class="badges">' + petBadges(pet) + '</div>' +
+        '<div class="hero-strip">' +
+          '<span class="hero-eyebrow">PREMIUM HEALTH BOOK</span>' +
+          '<button type="button" class="pro-pill" data-action="open-pro" aria-label="펫수첩 PRO 살펴보기">' + icon('crown') + 'PRO</button>' +
+        '</div>' +
+        '<div class="hero-body">' +
+          '<div class="hero-top">' +
+            '<div class="hero-photo">' + heroPhoto + '</div>' +
+            '<div class="hero-info">' +
+              '<div class="hero-name-row"><h1 class="hero-name">' + esc(pet.name) + '</h1>' +
+                '<button type="button" class="icon-btn" data-action="edit-pet" aria-label="프로필 수정">' + icon('pencil') + '</button></div>' +
+              '<div class="badges">' + petBadges(pet) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stats-strip">' +
+            '<div><div class="strip-num">' + recs.length + '<small>회</small></div><div class="strip-label">누적 기록</div></div>' +
+            '<div><div class="strip-num">' + streakN + '<small>일</small></div><div class="strip-label">연속 기록</div></div>' +
+            '<div><div class="strip-num">' + todayCount + '<small>회</small></div><div class="strip-label">오늘 기록</div></div>' +
           '</div>' +
         '</div>' +
-        '<div class="stats-strip">' +
-          '<div><div class="strip-num">' + recs.length + '<small>회</small></div><div class="strip-label">누적 기록</div></div>' +
-          '<div><div class="strip-num">' + streakN + '<small>일</small></div><div class="strip-label">연속 기록</div></div>' +
-          '<div><div class="strip-num">' + todayCount + '<small>회</small></div><div class="strip-label">오늘 기록</div></div>' +
-        '</div>' +
       '</section>' +
+
+      '<div class="section-head"><div><h3 class="section-title">오늘 밥 줬어?</h3><div class="section-sub">체크하면 기록에도 자동 저장돼요</div></div>' +
+        '<button type="button" class="link-btn" data-action="edit-caregiver" aria-label="기록자 이름 바꾸기">' + icon('pencil') + '기록자 · ' + esc(caregiverName()) + '</button></div>' +
+      careHTML +
+
+      '<div class="section-head"><div><h3 class="section-title">케어 도구</h3><div class="section-sub">진료실에서 바로 쓸 수 있는 3가지</div></div></div>' +
+      toolsHTML +
 
       '<div class="section-head"><div><h3 class="section-title">빠른 1탭 기록</h3><div class="section-sub">한 번 누르면 바로 기록돼요</div></div></div>' +
       '<div class="quick-grid">' + quickHTML + '</div>' +
@@ -625,6 +1269,12 @@
 
     return '<div class="page-head"><div><h2>통계</h2><p>' + esc(pet.name) + '의 기록을 한눈에</p></div></div>' +
 
+      '<div class="card vet-cta">' +
+        '<span class="vet-cta-ic">' + icon('clipboard-list') + '</span>' +
+        '<span class="vet-cta-main"><b>진료실 요약 1장</b><small>평소와 달라진 점을 자동 정리 · 인쇄·PDF·카톡 전송</small></span>' +
+        '<button type="button" class="btn" data-action="open-vet-summary">' + icon('printer') + '만들기</button>' +
+      '</div>' +
+
       '<div class="stat-card">' +
         '<div class="stat-head"><h3>최근 7일 기록</h3><span class="stat-figure">총 ' + total7 + '회</span></div>' +
         chart7(recs) +
@@ -654,6 +1304,12 @@
         '</div>' +
       '</div>' +
 
+      '<button type="button" class="pro-banner" data-action="open-pro">' +
+        '<span class="pb-ic">' + icon('crown') + '</span>' +
+        '<span class="pb-main"><b>펫수첩 PRO</b><small>가족 돌봄 공유 · 진료실 요약 · 케어 도구를 한곳에</small></span>' +
+        '<span class="pb-go">살펴보기' + icon('chevron-right') + '</span>' +
+      '</button>' +
+
       '<div class="app-foot"><a href="privacy.html">개인정보 처리방침</a><span>·</span><span>펫수첩 v' + APP_VERSION + '</span><span>·</span><span>이 기기에만 저장</span></div>';
   }
 
@@ -664,6 +1320,7 @@
     document.body.classList.add('modal-open');
   }
   function closeModal() {
+    if (modalCtx && modalCtx.timer) { clearInterval(modalCtx.timer); modalCtx.timer = null; }
     $('#modalRoot').innerHTML = '';
     document.body.classList.remove('modal-open');
     if (pendingConfirm) { var fn = pendingConfirm; pendingConfirm = null; fn(false); }
@@ -827,13 +1484,13 @@
 
   /* ---------- detail record modal ---------- */
   function amountLabel(t) {
-    return { meal: '먹은 양 (선택)', walk: '산책 시간 (선택)', play: '놀이 시간 (선택)', water: '마신 양 (선택)', weight: '체중' }[t] || '값';
+    return { meal: '먹은 양 (선택)', walk: '산책 시간 (선택)', play: '놀이 시간 (선택)', water: '마신 양 (선택)', weight: '체중', med: '횟수 (선택)', resp: '분당 호흡수' }[t] || '값';
   }
   function amountPlaceholder(t) {
-    return { meal: '예: 80', walk: '예: 30', play: '예: 15', water: '예: 100', weight: '예: 3.2' }[t] || '';
+    return { meal: '예: 80', walk: '예: 30', play: '예: 15', water: '예: 100', weight: '예: 3.2', med: '예: 1', resp: '예: 24' }[t] || '';
   }
   function memoPlaceholder(t) {
-    return { spend: '예: 동물병원 예방접종', meal: '예: 아침 사료', walk: '예: 공원 한 바퀴', potty: '예: 소변', play: '예: 공놀이', water: '', weight: '' }[t] || '메모를 남겨 보세요';
+    return { spend: '예: 동물병원 예방접종', meal: '예: 아침 사료', walk: '예: 공원 한 바퀴', potty: '예: 소변', play: '예: 공놀이', water: '', weight: '', med: '예: 심장사상충 예방약', resp: '예: 수면 중 측정' }[t] || '메모를 남겨 보세요';
   }
   function openDetailModal(opts) {
     opts = opts || {};
@@ -1266,7 +1923,32 @@
       case 'clear-sample': clearSampleFlow(); break;
       case 'reset-all': resetAllFlow(); break;
       case 'reseed': reseedFlow(); break;
+      case 'toggle-care': toggleCare(el.dataset.key); break;
+      case 'copy-care': copyCareFlow(); break;
+      case 'edit-caregiver': openCaregiverModal(); break;
+      case 'open-vet-summary': openVetSummary(7); break;
+      case 'close-vet': closeVetSummary(); break;
+      case 'vet-period': vetDays = Number(el.dataset.days) === 30 ? 30 : 7; renderVet(); break;
+      case 'vet-print': window.print(); break;
+      case 'vet-copy': vetCopyFlow(); break;
+      case 'open-resp': openRespModal(); break;
+      case 'resp-dur': respReset(Number(el.dataset.v) === 15 ? 15 : 30); break;
+      case 'resp-tap': respTap(); break;
+      case 'resp-reset': respReset(modalCtx && modalCtx.dur); break;
+      case 'resp-save': respSaveFlow(); break;
+      case 'open-food': openFoodModal(); break;
+      case 'food-act': syncFoodDraft(); modalCtx.draft.activity = el.dataset.v; renderFoodModal(); break;
+      case 'food-unit': syncFoodDraft(); modalCtx.draft.kcalUnit = el.dataset.v === 'kg' ? 'kg' : '100g'; renderFoodModal(); break;
+      case 'food-meals': syncFoodDraft(); modalCtx.draft.meals = Number(el.dataset.v) === 3 ? 3 : 2; renderFoodModal(); break;
+      case 'food-copy': foodCopyFlow(); break;
+      case 'food-save': foodSaveFlow(); break;
+      case 'open-pro': openProModal(); break;
     }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.dataset && t.dataset.food) { syncFoodDraft(); updateFoodOutputs(); }
   });
 
   document.addEventListener('submit', function (e) {
@@ -1276,12 +1958,14 @@
     else if (f.id === 'petForm') { e.preventDefault(); savePetForm(); }
     else if (f.id === 'schedForm') { e.preventDefault(); saveScheduleForm(); }
     else if (f.id === 'photoMemoForm') { e.preventDefault(); savePhotoMemo(); }
+    else if (f.id === 'caregiverForm') { e.preventDefault(); saveCaregiver(); }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if ($('#lightboxRoot').innerHTML) { closeLightbox(); return; }
       if ($('#modalRoot').innerHTML) { closeModal(); return; }
+      if ($('#vetRoot').innerHTML) { closeVetSummary(); return; }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.action === 'pet-neuter') {
       e.preventDefault(); e.target.click();

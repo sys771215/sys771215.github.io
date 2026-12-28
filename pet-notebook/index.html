@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>펫수첩 - 우리 아이 건강수첩</title>
-<meta name="description" content="우리 아이의 식사·산책·배변·체중·접종 일정까지 한 곳에 차곡차곡. 가입 없이 바로 쓰는 반려동물 건강수첩, 펫수첩.">
-<meta name="theme-color" content="#1F4E3D">
+<meta name="description" content="식사·산책·배변·체중·접종 일정부터 호흡수·급여량·진료실 요약까지. 가입 없이 바로 쓰는 반려동물 건강수첩, 펫수첩.">
+<meta name="theme-color" content="#163F32">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="펫수첩">
 <meta property="og:title" content="펫수첩 - 우리 아이 건강수첩">
-<meta property="og:description" content="식사·산책·배변·체중·접종 일정까지, 우리 아이의 하루를 한 손에. 가입 없이 바로 쓰는 반려동물 건강수첩.">
+<meta property="og:description" content="식사·산책·배변·체중·접종 일정부터 호흡수·급여량·진료실 요약까지. 우리 아이의 하루를 한 손에, 가입 없이 바로 쓰는 반려동물 건강수첩.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/icon-512.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=101">
+<link rel="stylesheet" href="css/styles.css?v=200">
 </head>
 <body>
 <div class="app">
@@ -35,7 +35,7 @@
       </div>
       <div>
         <div class="brand-name">펫수첩</div>
-        <div class="brand-sub">우리 아이 건강수첩</div>
+        <div class="brand-sub">우리 아이 건강수첩 · Premium</div>
       </div>
     </div>
     <button class="big-toggle" id="bigToggle" type="button" data-action="toggle-big" aria-pressed="false" aria-label="큰글씨 모드 켜고 끄기">
@@ -62,11 +62,12 @@
 <input type="file" id="recordPhotoInput" accept="image/*" hidden>
 <input type="file" id="importInput" accept="application/json,.json" hidden>
 
+<div id="vetRoot"></div>
 <div id="modalRoot"></div>
 <div id="toastRoot" class="toast-wrap" aria-live="polite"></div>
 <div id="lightboxRoot"></div>
 
-<script src="js/icons.js?v=101"></script>
-<script src="js/app.js?v=101"></script>
+<script src="js/icons.js?v=200"></script>
+<script src="js/app.js?v=200"></script>
 </body>
 </html>
