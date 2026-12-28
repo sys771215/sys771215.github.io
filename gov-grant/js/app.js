@@ -840,7 +840,8 @@
     var why = (t.why && t.why[a.need]) ? t.why[a.need] : (t.fallbackWhy || '');
     var tags = t.tags.map(function (x) { return '<li class="tag">#' + x + '</li>'; }).join('');
     var docs = (t.docs && t.docs.length)
-      ? t.docs.map(function (id) { return '<span class="doc-chip">' + DOCS[id].label + '</span>'; }).join('')
+      ? t.docs.slice(0, 3).map(function (id) { return '<span class="doc-chip">' + DOCS[id].label + '</span>'; }).join('') +
+        (t.docs.length > 3 ? '<span class="doc-chip">외 ' + (t.docs.length - 3) + '개</span>' : '')
       : '<span class="doc-chip">공고문별 요구 서류 상이</span>';
     var host = hostOf(t.link);
 
