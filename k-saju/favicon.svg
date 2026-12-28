@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="K-SAJU 正">
+  <rect width="64" height="64" rx="14" fill="#B03A2E"/>
+  <rect x="5.5" y="5.5" width="53" height="53" rx="10" fill="none" stroke="#F8F5EE" stroke-width="2.4" opacity=".85"/>
+  <text x="32" y="46" text-anchor="middle" font-family="'Noto Serif CJK KR','Noto Serif JP',serif" font-size="38" font-weight="700" fill="#F8F5EE">正</text>
+</svg>
