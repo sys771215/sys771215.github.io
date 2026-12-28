@@ -21,7 +21,7 @@ window.KSajuData = (function () {
     },
     to: {
       hanja: '土', en: 'Earth', ja: '土', color: '#9A7B3F',
-      nameWhyEn: 'Earth (土) is the centre — trust, home and the ground that holds everything. Naming masters draw it from the 土, 山 and 圭 roots. A name carrying Earth steadies you: it turns ideas into foundations.',
+      nameWhyEn: 'Earth (土) is the center — trust, home and the ground that holds everything. Naming masters draw it from the 土, 山 and 圭 roots. A name carrying Earth steadies you: it turns ideas into foundations.',
       nameWhyJa: '土は中央の気。信頼、家庭、すべてを受け止める大地を表します。土・山・圭などの部首を持つ漢字が用いられます。土の名は人を落ち着かせ、思いつきを確かな土台に変えます。'
     },
     geum: {
@@ -76,7 +76,7 @@ window.KSajuData = (function () {
         kw: '言葉がお金に変わる年',
         preview: [
           '2027丁未年は「傷官」が「正財」の上に立つ年。言葉・アイデア・文章がそのまま収入に変わり、講演、指導、発信、交渉が扉を開きます。',
-          '才能が輝く年に大胆な表現が光りますが、目上の人やパートナーに正面から反論すると、せっかく手にした実りを失います。',
+          '表現が冴えわたる年ですが、目上の人やパートナーに正面から反論すると、せっかく手にした実りを失います。',
           'お金は一攫千金ではなく、契約や継続収入の形で入ります。新しい話より、すでにある収入の流れを太くしましょう。'
         ]
       }
@@ -178,8 +178,8 @@ window.KSajuData = (function () {
         cautions: ['Stubbornness disguised as loyalty', 'Carrying too much for too long'],
         kw: 'Credentials come; guarantees go',
         preview: [
-          '2027 places Direct Resource over the Rival: documents, qualifications, study and the support of a mentor or senior are strongly favoured.',
-          'A year to sit an exam, earn a licence, formalise a contract or strengthen your credentials — the first half is especially favourable for study.',
+          '2027 places Direct Resource over the Rival: documents, qualifications, study and the support of a mentor or senior are strongly favored.',
+          'A year to sit an exam, earn a license, formalize a contract or strengthen your credentials — the first half is especially favorable for study.',
           'The Rival quietly drains the wallet behind the scenes. Refuse guarantees, family loans and unspoken partnerships without a second thought — you will not regret it.'
         ]
       },
@@ -234,10 +234,10 @@ window.KSajuData = (function () {
         desc: 'Yang Metal is the blade: sharp, principled and loyal to what is right. You decide quickly, speak plainly and carry a strong inner code. Your edge is a gift once it is aimed at the right problem.',
         strengths: ['Decisiveness', 'Inner code and loyalty', 'Finishing what others abandon'],
         cautions: ['Cutting with words', 'Impatience with hesitation'],
-        kw: 'The year of official favour',
+        kw: 'The year of official favor',
         preview: [
-          '2027 brings Direct Officer over Direct Resource — the classic pairing of official favour: promotion, exams, licences, contracts and public recognition are strongly supported.',
-          'This is the most auspicious Day Master of 2027 for organisational life. Step forward for promotion, examinations, certifications and official proceedings.',
+          '2027 brings Direct Officer over Direct Resource — the classic pairing of official favor: promotion, exams, licenses, contracts and public recognition are strongly supported.',
+          'This is the most auspicious Day Master of 2027 for organizational life. Step forward for promotion, examinations, certifications and official proceedings.',
           'Do not bend the rules to get ahead, and do not chase speculation — your largest gains come through status and legitimate advancement.'
         ]
       },
@@ -267,7 +267,7 @@ window.KSajuData = (function () {
         preview: [
           '2027 brings Seven Killings over Indirect Resource: pressure, exams, audits and evaluations cluster — and those who walk through them emerge holding real authority.',
           'Do not expect comfort this year; expect a test. Passing it changes your seat at the table.',
-          'Invest in credentials, licences and contracts — the paper you earn now stays with you — and protect your sleep and health first.'
+          'Invest in credentials, licenses and contracts — the paper you earn now stays with you — and protect your sleep and health first.'
         ]
       },
       ja: {
@@ -295,7 +295,7 @@ window.KSajuData = (function () {
         kw: 'Money calls your position',
         preview: [
           '2027 brings Direct Wealth over Direct Officer: steady income and official position arrive together in a clean cycle where wealth feeds status.',
-          'A rare year for formalising what matters — marriage, contracts, promotion, applications — and for putting savings, loans and entitlements in order.',
+          'A rare year for formalizing what matters — marriage, contracts, promotion, applications — and for putting savings, loans and entitlements in order.',
           'Opportunities gather around July–August and are confirmed late in the year. Stay transparent in money and keep the rules on your side.'
         ]
       },
@@ -324,7 +324,7 @@ window.KSajuData = (function () {
         kw: 'Money comes, pressure follows',
         preview: [
           '2027 brings Indirect Wealth over Seven Killings: the money that arrives this year comes tied to responsibility and pressure.',
-          'Defence beats expansion in 2027 — cut fixed costs first, and grow only with money you can afford to lose.',
+          'Defense beats expansion in 2027 — cut fixed costs first, and grow only with money you can afford to lose.',
           'Ambition is supported, but the year asks you to protect what you have rather than gamble it. Large expenses tend to land in spring and autumn, so set them aside in advance.'
         ]
       },
@@ -388,7 +388,7 @@ window.KSajuData = (function () {
       masculine: [
         { ko: '태림', hanja: '泰林', rom: 'Tae-rim', en: 'A great forest — steady growth that shelters others.', ja: '大きな森。泰然と伸び、人を包む木の名です。' },
         { ko: '승림', hanja: '承林', rom: 'Seung-rim', en: 'One who carries the forest onward — strength that keeps growing upward.', ja: '森を受け継ぐ者。上へと伸び続ける力を表します。' },
-        { ko: '우림', hanja: '雨林', rom: 'U-rim', en: 'Rainforest — Water feeding Wood, the most generous kind of growth.', ja: '雨林。水が木を育てる、最も豊かな成長の形です。' }
+        { ko: '서림', hanja: '瑞林', rom: 'Seo-rim', en: 'Auspicious forest — 瑞 (auspicious) and 林 (forest), both carrying Wood: a blessed grove that grows steadily.', ja: '瑞と林（めでたい森）。どちらも木の気を持つ、祝福に包まれてすくすくと伸びる名です。' }
       ]
     },
     hwa: {
@@ -429,10 +429,10 @@ window.KSajuData = (function () {
       neutral: [
         { ko: '시현', hanja: '時鉉', rom: 'Si-hyeon', en: '鉉 is the bronze handle of a ritual vessel — quiet importance in the smallest parts.', ja: '鉉は祭器の青銅の取っ手。小さな部分に宿る、静かな重みを表します。' },
         { ko: '은성', hanja: '銀成', rom: 'Eun-seong', en: 'Silver (銀) that completes (成) — integrity polished over time.', ja: '銀と成。時をかけて磨かれる誠実さを表します。' },
-        { ko: '진우', hanja: '鎭祐', rom: 'Jin-woo', en: 'Steady and calming (鎭) — the centred presence of forged metal.', ja: '鎭と祐。鍛えられた金属のような、落ち着いた存在感を表します。' }
+        { ko: '진우', hanja: '鎭祐', rom: 'Jin-woo', en: 'Steady and calming (鎭) — the centered presence of forged metal.', ja: '鎭と祐。鍛えられた金属のような、落ち着いた存在感を表します。' }
       ],
       feminine: [
-        { ko: '은채', hanja: '銀彩', rom: 'Eun-chae', en: 'Silver (銀) and colour (彩) — clear, bright and refined.', ja: '銀と彩。澄んで明るく洗練された名です。' },
+        { ko: '은채', hanja: '銀彩', rom: 'Eun-chae', en: 'Silver (銀) and color (彩) — clear, bright and refined.', ja: '銀と彩。澄んで明るく洗練された名です。' },
         { ko: '서진', hanja: '瑞鎭', rom: 'Seo-jin', en: 'Auspicious and firm (瑞鎭) — soft outside, steel inside.', ja: '瑞と鎭。外はやわらかく、内に鋼を持つ名です。' },
         { ko: '다현', hanja: '多鉉', rom: 'Da-hyeon', en: 'Much of the quiet strength of 鉉 — modest power that holds things together.', ja: '鉉の静かな力を多く備える名。控えめに場を支えます。' }
       ],
@@ -520,7 +520,7 @@ window.KSajuData = (function () {
       nameSubLacking: 'Korean naming has balanced the Five Elements for centuries: a name lends its bearer the element the chart lacks. Your chart is missing {el} — these real Korean names carry it.',
       nameSubWeakest: 'Your chart already holds all five elements. Rather than adding a missing one, these names strengthen your weakest element — {el}.',
       lblStyle: 'Name style', styleNeutral: 'Neutral', styleFeminine: 'Feminine', styleMasculine: 'Masculine',
-      lblElement: 'Element', nameWhyTitle: 'Why {el}?', nameTagHangul: 'Hangul', nameTagRomaja: 'Romanisation',
+      lblElement: 'Element', nameWhyTitle: 'Why {el}?', nameTagHangul: 'Hangul', nameTagRomaja: 'Romanization',
       copyBtn: 'Copy My K-Saju Card', copyDone: 'Copied to your clipboard ✦', copyFail: 'Could not copy — please select the text instead.',
       copyCardTitle: '✦ My K-Saju · 2027 Red Fire Sheep ✦',
       copyCardName: 'My Korean name', copyCardLink: 'Find your Four Pillars free →',
@@ -528,7 +528,7 @@ window.KSajuData = (function () {
       repSub: 'Written readings from Wolha and Seoyeon, delivered as a PDF the moment payment clears.',
       repBadge: 'Coming soon', rep1Title: 'Full 2027 Life, Wealth & Career Report', rep1Price: '$19',
       rep1Desc: 'A full year of the Red Fire Sheep for your exact chart — month-by-month luck, wealth timing, career moves, relationship windows and personal lucky keys.',
-      rep1Features: ['12-month fortune timeline', 'Wealth & career strategy', 'Love & relationship forecast', 'Lucky colours, numbers & directions', 'Instant PDF download'],
+      rep1Features: ['12-month fortune timeline', 'Wealth & career strategy', 'Love & relationship forecast', 'Lucky colors, numbers & directions', 'Instant PDF download'],
       rep2Title: 'Couple Compatibility & Timing Report', rep2Price: '$29',
       rep2Desc: 'Two birth charts read together — the current between you, the friction points, and the best dates for a proposal, wedding or new beginning.',
       rep2Features: ['Five-element compatibility map', 'Strengths & friction points of the pair', 'Best dates for milestones (timing)', 'Instant PDF download'],
@@ -541,7 +541,7 @@ window.KSajuData = (function () {
       faqQ4: 'Do I need my exact birth hour?', faqA4: 'No. Without the hour we read three pillars instead of four and leave the Hour pillar blank. With it, the chart becomes fuller and the reading more precise.',
       faqQ5: 'Who are Wolha and Seoyeon?', faqA5: 'Two Korean saju masters of the Barun Saju school. Master Wolha reads wealth, career and destiny; Master Seoyeon reads love, compatibility and timing.',
       faqQ6: 'Why suggest a Korean name?', faqA6: 'In Korea a name is chosen with the care of a blessing. For centuries naming masters have picked characters that supply the elements a chart lacks. Our suggestions use real, natural Korean names built on the element your chart needs.',
-      faqQ7: 'Can I make big decisions from this?', faqA7: 'K-Saju is an entertainment and cultural self-reflection experience rooted in traditional East Asian metaphysics. It is not medical, legal, financial or psychological advice. Please make important decisions with your own judgement and qualified professionals.',
+      faqQ7: 'Can I make big decisions from this?', faqA7: 'K-Saju is an entertainment and cultural self-reflection experience rooted in traditional East Asian metaphysics. It is not medical, legal, financial or psychological advice. Please make important decisions with your own judgment and qualified professionals.',
       discTitle: 'A note on reading', discText: 'K-Saju is offered for entertainment and cultural self-reflection, drawing on traditional Korean and Chinese metaphysics. Nothing here is medical, legal, financial or psychological advice. Your date of birth is processed only in your browser.',
       footTagline: 'Korean Four Pillars · 2027 Red Fire Sheep', footPrivacy: 'Privacy', footKorean: 'Barun Saju (Korean)', footHome: 'Free reading', footReports: 'Reports',
       footerRight: 'Calculated in your browser. No accounts, no tracking of your birth data.',
@@ -552,10 +552,10 @@ window.KSajuData = (function () {
     },
     ja: {
       htmlLang: 'ja',
-      docTitle: 'K-SAJU — 無料・韓国四柱推命｜2027 丁未（赤い羊）年の運勢',
+      docTitle: 'K-SAJU — 無料・韓国四柱推命｜2027 丁未（赤い羊の年）の運勢',
       metaDesc: '生年月日を入れるだけ、無料の韓国四柱推命。四柱（年・月・日・時）の命式、五行バランス、日干のタイプ、2027丁未年のプレビュー、そして命式を補う韓国名まで。登録不要・データは保存しません。',
       skip: '本文へスキップ',
-      brandSub: '四柱推命 · 2027 赤い羊年',
+      brandSub: '四柱推命 · 2027 赤い羊の年',
       pillarsEyebrow: '四柱八字 · 八文字',
       modalTitle: '近日公開',
       modalText: '近日公開 — リリース情報をお待ちください！',
@@ -567,9 +567,9 @@ window.KSajuData = (function () {
       heroSub: '生年月日を入れるだけで、韓国の伝統的な四柱推命があなたの本質を読み解きます。四柱、五行のバランス、2027年の流れ、そして命式に足りない気を補う韓国名まで。無料です。',
       trust1: '登録不要', trust2: 'ブラウザ内で計算', trust3: '無料鑑定',
       duoLabel: '二人の先生が読み解きます',
-      wolhaName: '月下（ウォルハ）', wolhaRole: '財運・仕事・運命',
+      wolhaName: '月下先生', wolhaRole: '財運・仕事・運命',
       wolhaQuote: '「人の噂ではなく、あなた自身の四文字で確かめなさい。」',
-      seoyeonName: 'ソヨン', seoyeonRole: '恋愛・相性・日取り',
+      seoyeonName: 'ソヨン先生', seoyeonRole: '恋愛・相性・日取り',
       seoyeonQuote: '「良いご縁も、良い日も、巡り来るその時に選びます。」',
       formTitle: '生年月日を入力', formSub: '必要なのは生まれた日だけ。出生時刻は任意です。',
       lblYear: '年', lblMonth: '月', lblDay: '日', lblCal: '暦',
@@ -612,22 +612,22 @@ window.KSajuData = (function () {
       copyCardTitle: '✦ 私のK‑SAJU · 2027 赤い羊の年 ✦',
       copyCardName: '韓国名', copyCardLink: '無料で四柱を鑑定する →',
       repEyebrow: '詳しいレポート', repTitle: 'もっと深く知りたくなったら',
-      repSub: '月下先生と瑞然先生による書き下ろしの鑑定書を、お支払い完了後すぐにPDFでお届けします。',
+      repSub: '月下先生とソヨン先生による書き下ろしの鑑定書を、お支払い完了後すぐにPDFでお届けします。',
       repBadge: '近日公開', rep1Title: '2027年 総合・財運・仕事レポート', rep1Price: '$19',
       rep1Desc: 'あなたの命式に合わせた丁未年の一年を詳細に — 月ごとの運気、財のタイミング、仕事の動き、恋愛の時期、個人のラッキー要素まで。',
       rep1Features: ['12か月の運気タイムライン', '財運・仕事の戦略', '恋愛・人間関係の予測', 'ラッキーカラー・数字・方位', 'PDFをすぐにダウンロード'],
       rep2Title: '二人の相性・日取りレポート', rep2Price: '$29',
       rep2Desc: '二つの命式を重ねて読む — 二人の間の流れ、すれ違いやすい点、プロポーズや結婚式、新たな出発に最適な日取りまで。',
       rep2Features: ['五行の相性マップ', '二人の強みと注意点', '節目の日の最適な日取り', 'PDFをすぐにダウンロード'],
-      repBtn: '先行案内を予約', repNote: '一回払い · サブスクなし · PDF即時お届け · 決済は Lemon Squeezy / Gumroad',
+      repBtn: '近日公開のお知らせ', repNote: '一回払い · サブスクなし · PDF即時お届け · 決済は Lemon Squeezy / Gumroad',
       toastComing: '近日公開 — リリース情報をお待ちください！',
       faqEyebrow: '知っておきたいこと', faqTitle: 'よくある質問',
-      faqQ1: '四柱（スジュ）とは何ですか？', faqA1: '四柱（사주）は「四つの柱」という意味で、生まれた年・月・日・時をそれぞれ天干と地支の二文字で表し、合計八文字でその人の五行の構成と、年の気との巡り合いを読み解く東アジアの伝統的な命理術です。',
+      faqQ1: '四柱（サジュ）とは何ですか？', faqA1: '四柱（サジュ）は「四つの柱」という意味で、生まれた年・月・日・時をそれぞれ天干と地支の二文字で表し、合計八文字でその人の五行の構成と、年の気との巡り合いを読み解く東アジアの伝統的な命理術です。',
       faqQ2: '本当に無料ですか？登録は必要ですか？', faqA2: 'はい。四柱の表、五行チャート、日干の鑑定、2027年のプレビュー、韓国名の提案まですべて無料です。登録もメールアドレスも不要です。',
       faqQ3: '生年月日はどこに保存されますか？', faqA3: 'どこにも保存されません。計算はすべてお使いのブラウザの中で完結します。生年月日や出生時刻、結果がサーバーへ送られることも、記録されることもありません。',
       faqQ4: '出生時刻がわからなくても大丈夫ですか？', faqA4: '大丈夫です。時刻がわからない場合は四柱ではなく三柱で読み、時柱は空欄になります。時刻がわかると命式がより詳しくなります。',
-      faqQ5: '月下先生と瑞然先生はどんな方ですか？', faqA5: '韓国・バルンサジュ流派の四柱推命の先生です。月下先生は財運・仕事・運命を、瑞然先生は恋愛・相性・日取りを読み解きます。',
-      faqQ6: 'なぜ韓国名を提案するのですか？', faqA6: '韓国では名前を祝福のように大切に選びます。命名の先生は何世紀も前から、その子の命式に足りない五行を補う漢字を選んできました。ここでは、あなたの命式に必要な気を持つ、自然で美しい韓国名を提案します。',
+      faqQ5: '月下先生とソヨン先生はどんな方ですか？', faqA5: '韓国・バルンサジュ流派の四柱推命の先生です。月下先生は財運・仕事・運命を、ソヨン先生は恋愛・相性・日取りを読み解きます。',
+      faqQ6: 'なぜ韓国名を提案するのですか？', faqA6: '韓国では名前を祝福のように大切に選びます。命名の先生は何世紀も前から、その人の命式に足りない五行を補う漢字を選んできました。ここでは、あなたの命式に必要な気を持つ、自然で美しい韓国名を提案します。',
       faqQ7: '人生の大きな決断の参考にできますか？', faqA7: 'K‑SAJUは東アジアの伝統的な命理に基づくエンターテインメントであり、文化的な自己対話のためのものです。医療・法律・投資・心理の助言ではありません。大切な決断は、ご自身の判断と専門家の助言で行ってください。',
       discTitle: 'お読みいただく前に', discText: 'K‑SAJUは韓国・中国の伝統的な命理に基づくエンターテインメントおよび文化的な自己対話として提供しています。医療・法律・金融・心理的な助言ではありません。生年月日はブラウザ内でのみ処理されます。',
       footTagline: '韓国四柱推命 · 2027 赤い羊の年', footPrivacy: 'プライバシー', footKorean: 'バルンサジュ（韓国語）', footHome: '無料鑑定', footReports: 'レポート',
