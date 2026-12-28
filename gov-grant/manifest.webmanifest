@@ -1,0 +1,19 @@
+{
+  "name": "지원금30초 — 2027 정부지원금 30초 맞춤 조회",
+  "short_name": "지원금30초",
+  "description": "5개 질문으로 2027년 소상공인·예비창업·중소기업·직장인 맞춤 정부지원금 트랙과 준비 서류 체크리스트를 정리해 주는 무료 웹 도구. 가입 없이 기기에서만.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#14243D",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
