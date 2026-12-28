@@ -1,11 +1,11 @@
 /* 펫수첩 - service worker (offline shell) */
-const CACHE = 'pet-notebook-v1.0.0';
+const CACHE = 'pet-notebook-v1.0.1';
 const SHELL = [
   './',
   './index.html',
-  './css/styles.css',
-  './js/icons.js',
-  './js/app.js',
+  './css/styles.css?v=101',
+  './js/icons.js?v=101',
+  './js/app.js?v=101',
   './manifest.webmanifest',
   './privacy.html',
   './favicon.svg',
