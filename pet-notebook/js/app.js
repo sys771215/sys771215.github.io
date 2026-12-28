@@ -759,7 +759,7 @@
       { icon: 'toilet', label: '배변', c: '#8A6A3B', val: cur.pottyN ? (cur.pottyN / curDays).toFixed(1) : '—', unit: cur.pottyN ? '회/일' : '', sub: '소변·대변 합계' },
       { icon: 'wind', label: '호흡수', c: '#2F6F8F', val: cur.respN ? String(Math.round(cur.respSum / cur.respN)) : '—', unit: cur.respN ? '회/분' : '', sub: cur.respN ? respStatus(cur.respSum / cur.respN).label : '측정 기록 없음' }
     ];
-    return { cur: cur, prev: prev, deltas: deltas, tiles: tiles, recCount: cur.n, days: days, from: curFrom, to: curTo, hasPrev: prev.n > 0 };
+    return { cur: cur, prev: prev, deltas: deltas, tiles: tiles, recCount: cur.n, days: days, from: curFrom, to: curTo, hasPrev: prev.n > 0, activeDays: curDays };
   }
   function vetHTML(pet, days) {
     var s = buildVetSummary(pet, days);
@@ -802,7 +802,8 @@
           '</div>' +
         '</section>' +
         '<section class="vet-section"><h4>' + icon('heart-pulse') + '평소 대비 달라진 점<small>지난 ' + days + '일과 비교</small></h4>' + deltaHTML + '</section>' +
-        '<section class="vet-section"><h4>' + icon('list-checks') + '최근 ' + days + '일 기록 요약</h4>' + tileHTML + '</section>' +
+        '<section class="vet-section"><h4>' + icon('list-checks') + '최근 ' + days + '일 기록 요약</h4>' + tileHTML +
+          (s.activeDays && s.activeDays < days ? '<p class="vet-note-line">기록이 있는 ' + s.activeDays + '일을 기준으로 하루 평균을 계산했어요.</p>' : '') + '</section>' +
         '<p class="vet-disclaimer">' + icon('info') + '<span>이 요약은 진단을 대신하지 않으며, 보호자가 기록한 원본을 정리한 자료입니다. 아이 상태가 걱정되면 수의사 선생님과 상담해 주세요.</span></p>' +
       '</div>' +
       '<div class="vet-bar">' +

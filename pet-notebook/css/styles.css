@@ -451,6 +451,7 @@ body.vet-open #vetRoot{display:block}
 .vet-tile-val{font-size:1.12rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-top:4px;line-height:1.2}
 .vet-tile-val small{font-size:.62em;font-weight:700;color:var(--muted);margin-left:2px}
 .vet-tile-sub{font-size:.7rem;color:var(--muted);font-weight:650;margin-top:2px}
+.vet-note-line{font-size:.72rem;color:var(--muted);font-weight:650;margin:8px 4px 0;line-height:1.45}
 .vet-note-card{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow-sm);border:1px solid rgba(22,63,50,.05);font-size:.82rem;font-weight:650;color:var(--ink-2);line-height:1.55}
 .vet-note-card b{color:var(--forest);font-weight:800}
 .vet-disclaimer{display:flex;gap:8px;align-items:flex-start;font-size:.74rem;color:var(--muted);line-height:1.5;margin:14px 4px 0;font-weight:650}
