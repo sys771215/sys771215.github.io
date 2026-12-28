@@ -234,7 +234,7 @@ img{max-width:100%}
 .stat-head h3{margin:0;font-size:1rem;font-weight:800;letter-spacing:-.01em}
 .stat-figure{font-size:1.42rem;font-weight:800;color:var(--forest);letter-spacing:-.02em;line-height:1.2}
 .stat-note{font-size:.79rem;color:var(--muted);font-weight:600;margin:6px 2px 0}
-.chart{width:100%;height:auto;display:block;overflow:visible;font-family:var(--font)}
+.chart{width:100%;max-width:430px;height:auto;display:block;margin:0 auto;overflow:visible;font-family:var(--font)}
 .legend-row{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.78rem;font-weight:700;color:var(--muted)}
 .legend-row i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
 .manage-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}

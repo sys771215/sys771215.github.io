@@ -69,7 +69,7 @@
 
   /* ---------- domain constants ---------- */
   var TYPES = {
-    meal:   { label: '식사', icon: 'utensils',    color: '#D96B43', bg: '#FDEDE5', unit: 'g' },
+    meal:   { label: '식사', icon: 'soup',        color: '#D96B43', bg: '#FDEDE5', unit: 'g' },
     walk:   { label: '산책', icon: 'footprints',  color: '#1F4E3D', bg: '#E4EFE9', unit: '분' },
     potty:  { label: '배변', icon: 'toilet',      color: '#8A6A3B', bg: '#F5EDDD', unit: '' },
     play:   { label: '놀이', icon: 'gamepad-2',   color: '#6B934F', bg: '#EAF2E1', unit: '분' },
@@ -366,7 +366,7 @@
       s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(Number(r.amount)).toFixed(1) + '" r="' + (last ? 5.5 : 4) + '" fill="' + (last ? '#D96B43' : '#FFFFFF') + '" stroke="' + (last ? '#FFFFFF' : '#1F4E3D') + '" stroke-width="' + (last ? 2.5 : 2.4) + '"/>';
     });
     var lx = X(lastI), ly = Y(vals[lastI]);
-    s += '<text x="' + Math.min(lx, W - R).toFixed(1) + '" y="' + Math.max(ly - 13, 13).toFixed(1) + '" text-anchor="' + (lastI === 0 ? 'middle' : 'end') + '" font-size="13.5" font-weight="800" fill="#B44A22">' + trimNum(vals[lastI]) + 'kg</text>';
+    s += '<text x="' + Math.min(lx, W - R).toFixed(1) + '" y="' + Math.min(ly + 24, baseY - 8).toFixed(1) + '" text-anchor="' + (lastI === 0 ? 'middle' : 'end') + '" font-size="13.5" font-weight="800" fill="#B44A22">' + trimNum(vals[lastI]) + 'kg</text>';
     var d0 = new Date(items[0].ts), d1 = new Date(items[lastI].ts);
     s += '<text x="' + L + '" y="' + (H - 8) + '" font-size="11.5" font-weight="600" fill="#8D9A92">' + (d0.getMonth() + 1) + '/' + d0.getDate() + '</text>';
     if (lastI > 0) s += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="11.5" font-weight="600" fill="#8D9A92">' + (d1.getMonth() + 1) + '/' + d1.getDate() + '</text>';
