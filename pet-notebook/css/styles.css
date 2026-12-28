@@ -647,6 +647,102 @@ html.big .vet-cta{flex-wrap:wrap}
 html.big .vet-cta .btn{width:100%}
 html.big .pro-banner{flex-wrap:wrap}
 html.big .resp-guide-row{flex-wrap:wrap}
+html.big .hc-dir-row{grid-template-columns:1fr}
+html.big .hosp-mode{grid-template-columns:1fr}
+
+/* =========================================================
+   v2.2 · 가까운 동물병원 찾기 + 단골 병원 저장
+   ========================================================= */
+.tool-hosp{grid-column:1 / -1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:13px 14px;background:linear-gradient(180deg,#FFFFFF 0%,#FBF5EA 100%);border:1px solid rgba(196,155,89,.38)}
+.tool-hosp .tool-ic{background:var(--gold-soft);color:var(--gold-d)}
+.tool-hosp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tool-hosp-main b{font-size:.97rem}
+.tool-go-sm{margin-left:auto;color:var(--gold-d);display:grid;place-items:center;flex:0 0 auto}
+.tool-go-sm .ic{width:18px;height:18px}
+
+.hosp-quick{width:100%;display:flex;align-items:center;gap:11px;margin:8px 0 2px;padding:11px 13px;border-radius:18px;border:1px solid rgba(196,155,89,.42);background:linear-gradient(120deg,#FFFDF8 0%,#F8F0E1 100%);cursor:pointer;text-align:left;font-family:inherit;box-shadow:var(--shadow-sm)}
+.hosp-quick:active{transform:scale(.985)}
+.hq-ic{width:38px;height:38px;border-radius:12px;background:var(--gold-soft);color:var(--gold-d);display:grid;place-items:center;flex:0 0 auto}
+.hq-ic .ic{width:19px;height:19px}
+.hq-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hq-main b{font-size:.92rem;font-weight:800;color:var(--ink)}
+.hq-main small{font-size:.74rem;color:var(--muted);font-weight:650}
+.hq-go{color:var(--gold-d);display:grid;place-items:center;flex:0 0 auto}
+.hq-go .ic{width:17px;height:17px}
+
+.resp-hosp-btn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:8px 12px;border-radius:16px;border:1.5px solid #F4CDBC;background:#FEF1EA;color:var(--terra-d);font-weight:800;font-size:.92rem;cursor:pointer;text-align:center;line-height:1.3}
+.resp-hosp-btn[hidden]{display:none}
+.resp-hosp-btn .ic{width:19px;height:19px}
+.resp-hosp-btn:active{transform:scale(.985)}
+
+.hosp-sheet{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.hosp-mode{margin-bottom:12px}
+.hosp-loc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px 12px;box-shadow:var(--shadow-sm)}
+.hosp-geo{min-height:52px}
+.hosp-loc-msg{margin-top:8px;font-size:.78rem;font-weight:700;color:var(--muted);line-height:1.5}
+.hosp-loc-msg.ok{color:var(--forest)}
+.hosp-loc-msg.warn{color:var(--terra-d);background:var(--terra-soft);border-radius:12px;padding:8px 10px}
+.hosp-loc-msg.locating{color:var(--gold-d)}
+.hosp-or{display:flex;align-items:center;gap:10px;margin:12px 2px 10px;font-size:.74rem;font-weight:800;color:var(--muted)}
+.hosp-or::before,.hosp-or::after{content:'';flex:1;height:1px;background:#E7DFD1}
+.hosp-region-label{display:block;font-size:.82rem;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+.hosp-region{width:100%;min-height:52px;border-radius:14px;border:1.5px solid #E1D9CB;background:#fff;padding:12px 14px;font-size:1rem;color:var(--ink);outline:none;transition:border-color .12s ease,box-shadow .12s ease}
+.hosp-region:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(22,63,50,.12)}
+.hosp-hint{font-size:.75rem;color:var(--muted);font-weight:650;line-height:1.5;margin:7px 2px 0}
+.hosp-res{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.hosp-sum{font-size:.86rem;font-weight:700;color:var(--ink-2);line-height:1.45;margin:0 2px 2px}
+.hosp-sum b{color:var(--forest);font-weight:800}
+.hosp-map{display:flex;align-items:center;gap:11px;min-height:56px;padding:9px 13px;border-radius:18px;background:#fff;border:1px solid rgba(22,63,50,.07);box-shadow:var(--shadow-sm);text-decoration:none;color:var(--ink);cursor:pointer;transition:transform .08s ease}
+.hosp-map:active{transform:scale(.985)}
+.hosp-map[aria-disabled="true"]{opacity:.5;cursor:default}
+.hm-badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:.95rem;flex:0 0 auto;font-family:Arial,'Pretendard Variable',sans-serif}
+.hm-naver{background:#03C75A;color:#fff}
+.hm-kakao{background:#FEE500;color:#3C1E1E}
+.hm-google{background:#fff;border:1.5px solid #DADCE0;color:#4285F4}
+.hm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hm-main b{font-size:.93rem;font-weight:800;color:var(--ink)}
+.hm-main small{font-size:.73rem;color:var(--muted);font-weight:650}
+.hm-go{color:#9AA8A0;display:grid;place-items:center;flex:0 0 auto}
+.hm-go .ic{width:17px;height:17px}
+.hosp-notice{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 13px;border-radius:18px;background:var(--amber-bg);border:1px solid #EFDBAE}
+.hn-ic{width:32px;height:32px;border-radius:11px;background:#fff;color:var(--amber);display:grid;place-items:center;flex:0 0 auto}
+.hn-ic .ic{width:17px;height:17px}
+.hn-body{flex:1;min-width:0}
+.hn-body b{display:block;font-size:.85rem;font-weight:800;color:#5C4310}
+.hn-body p{margin:3px 0 0;font-size:.79rem;font-weight:650;color:#6B5322;line-height:1.5}
+.hn-body p b{display:inline;font-size:inherit;color:#5C4310}
+.hn-btn{margin-top:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 13px;border-radius:12px;border:none;background:var(--forest);color:#FBF3E2;font-weight:800;font-size:.82rem;cursor:pointer;width:100%}
+.hn-btn .ic{width:16px;height:16px}
+.hosp-saved-head{align-items:center;margin-top:20px}
+.hosp-list{display:flex;flex-direction:column;gap:10px}
+.hosp-card{background:#fff;border-radius:20px;border:1px solid rgba(22,63,50,.07);box-shadow:var(--shadow-sm);padding:13px 14px 12px}
+.hc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hc-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:.98rem;font-weight:800;color:var(--ink);line-height:1.35}
+.hc-name .ic{width:18px;height:18px;color:var(--forest);flex:0 0 auto}
+.hc-name b{overflow-wrap:anywhere}
+.hc-tools{display:flex;gap:4px;flex:0 0 auto}
+.hc-phone{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:1.06rem;font-weight:800;color:var(--forest);text-decoration:none;letter-spacing:-.01em;min-height:32px}
+.hc-phone .ic{width:17px;height:17px}
+.hc-line{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:.8rem;color:var(--muted);font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.hc-line .ic{width:15px;height:15px;margin-top:2px;color:#8A968E;flex:0 0 auto}
+.hc-actions{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.hc-actions .btn{min-height:50px;font-size:.88rem;padding:6px 10px;text-decoration:none}
+.hc-call{background:var(--forest);color:#FBF3E2;box-shadow:0 8px 18px rgba(22,63,50,.22)}
+.hc-dir-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hc-dir{font-size:.82rem !important;min-height:48px !important}
+.hc-vet{background:var(--gold-soft);color:var(--gold-d)}
+.hosp-empty{display:flex;align-items:flex-start;gap:11px;padding:14px;border-radius:18px;border:1.5px dashed #D3C9B8;background:rgba(255,255,255,.55);color:var(--muted)}
+.hosp-empty > .ic{width:26px;height:26px;color:#B9A67F;margin-top:2px;flex:0 0 auto}
+.hosp-empty b{display:block;font-size:.88rem;font-weight:800;color:var(--ink-2)}
+.hosp-empty span{display:block;font-size:.78rem;font-weight:650;line-height:1.5;margin-top:3px}
+.hosp-form{background:#fff;border:1.5px solid rgba(196,155,89,.5);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.hosp-form-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hosp-form-head b{font-size:.95rem;font-weight:800}
+.hosp-form-head span{font-size:.7rem;font-weight:700;color:var(--muted)}
+.hosp-form .field{margin-bottom:10px}
+.hosp-form .req{font-style:normal;color:var(--terra)}
+.hosp-form .btn-row{margin-top:4px}
+.hosp-form .btn{min-height:50px}
 
 /* ---------- Print: 진료실 요약 1장 (A4) ---------- */
 @media print{

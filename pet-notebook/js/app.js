@@ -12,7 +12,7 @@
 
   var ICONS = window.PET_ICONS || {};
   var KEY = 'petnotebook.v1';
-  var APP_VERSION = '2.1.0';
+  var APP_VERSION = '2.2.0';
 
   /* ---------- tiny helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -460,6 +460,7 @@
         '<div class="resp-time" id="respTime">' + m.dur + '초 동안 · 아직 시작 전</div>' +
       '</div>' +
       '<div class="resp-result" id="respResult" hidden></div>' +
+      '<button type="button" class="resp-hosp-btn" id="respHospBtn" data-action="open-hosp" data-mode="emergency" hidden>' + icon('hospital') + ' 가까운 24시 동물병원 찾기</button>' +
       '<div class="resp-guide" id="respGuide">' + respGuideHTML('') + '</div>' +
       '<div class="btn-row resp-actions"><button type="button" class="btn btn-outline" data-action="resp-reset">' + icon('rotate-ccw') + ' 다시 재기</button>' +
       '<button type="button" class="btn btn-primary" id="respSaveBtn" data-action="resp-save" disabled>' + icon('check') + ' 기록에 저장</button></div>' +
@@ -531,6 +532,7 @@
     }
     var guide = $('#respGuide'); if (guide) guide.innerHTML = respGuideHTML(st.cls);
     var saveBtn = $('#respSaveBtn'); if (saveBtn) saveBtn.disabled = false;
+    var hb = $('#respHospBtn'); if (hb) hb.hidden = !(st.cls === 'watch' || st.cls === 'alert');
     var tap = $('#respTap'); if (tap) tap.setAttribute('aria-label', '측정 결과 ' + m.rate + '회/분');
   }
   function respSaveFlow() {
@@ -870,6 +872,7 @@
       ['진료실 요약 1장 (인쇄·PDF·텍스트)', false, true],
       ['호흡수 30초 측정·기록', false, true],
       ['맞춤 급여량·칼로리 계산기', false, true],
+      ['가까운 동물병원 찾기 · 단골 병원 저장', true, true],
       ['새 케어 도구 우선 공개', false, true]
     ];
     var html = '<div class="pro-sheet">' +
@@ -889,6 +892,275 @@
         '<button type="button" class="btn btn-forest btn-block pro-cta" data-action="close-modal">확인</button>' +
       '</div></div>';
     openModal(html);
+  }
+
+  /* =========================================================
+     v2.2 가까운 동물병원 찾기 (내 위치·지역 → 지도 3종 실시간 검색) + 단골 병원 저장
+     서버비 0 · API 키 0 · 가짜 병원 정보 0 (지도 앱 실시간 검색 결과로 바로 연결)
+     ========================================================= */
+  var HOSP_KEY = 'petnotebook.hospitals.v1';
+  function hospList() {
+    try {
+      var raw = localStorage.getItem(HOSP_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (h) { return h && h.id && h.name; }).map(function (h) {
+        return { id: String(h.id), name: String(h.name || ''), phone: String(h.phone || ''), address: String(h.address || ''), memo: String(h.memo || ''), createdAt: Number(h.createdAt) || Date.now() };
+      });
+    } catch (e) { return []; }
+  }
+  function hospStore(list) {
+    try { localStorage.setItem(HOSP_KEY, JSON.stringify(list)); return true; }
+    catch (e) { toast('저장 공간이 부족해 단골 병원을 저장하지 못했어요.'); return false; }
+  }
+  function hospFind(id) { return hospList().find(function (h) { return h.id === id; }) || null; }
+  function telHref(phone) {
+    var d = String(phone || '').replace(/[^0-9+]/g, '');
+    return d ? 'tel:' + d : '';
+  }
+  function hospSearchQuery(mode) { return mode === 'emergency' ? '24시간 동물병원' : '동물병원'; }
+  function hospLinks(m) {
+    var q = hospSearchQuery(m.mode);
+    var region = String(m.region || '').replace(/\s+/g, ' ').trim();
+    var out = { naver: '', kakao: '', google: '', kind: 'none', label: '' };
+    if (region) {
+      var full = region + ' ' + q;
+      out.naver = 'https://map.naver.com/p/search/' + encodeURIComponent(full);
+      out.kakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(full);
+      out.google = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(full);
+      out.kind = 'region'; out.label = full;
+    } else if (m.coords) {
+      var c = m.coords.lat.toFixed(5) + ',' + m.coords.lng.toFixed(5);
+      out.naver = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+      out.kakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+      out.google = 'https://www.google.com/maps/search/' + encodeURIComponent(q) + '/@' + c + ',14z';
+      out.kind = 'coords'; out.label = '내 주변 ' + q;
+    }
+    return out;
+  }
+  function hospDirLinks(h) {
+    var q = (h.name + (h.address ? ' ' + h.address : '')).trim();
+    return {
+      naver: 'https://map.naver.com/p/search/' + encodeURIComponent(q),
+      kakao: 'https://map.kakao.com/link/search/' + encodeURIComponent(q)
+    };
+  }
+  function hospLocMsg(m) {
+    if (m.loc === 'locating') return { cls: 'locating', text: '위치를 확인하고 있어요…' };
+    if (m.loc === 'ok' && m.coords) return { cls: 'ok', text: '현재 위치를 확인했어요 (' + m.coords.lat.toFixed(4) + ', ' + m.coords.lng.toFixed(4) + ' 부근)' };
+    if (m.loc === 'denied') return { cls: 'warn', text: '위치 권한이 꺼져 있어요. 아래에 동·역·지역명을 적어 주시면 바로 찾아드릴게요.' };
+    if (m.loc === 'error') return { cls: 'warn', text: (m.locMsg || '위치를 확인하지 못했어요.') + ' 아래에 동·역·지역명을 적어 주세요.' };
+    return { cls: '', text: '한 번만 누르면 지금 있는 곳 기준으로 찾아드려요. (위치 정보는 저장하지 않아요)' };
+  }
+  function hospSumHTML(links, mode) {
+    if (links.kind === 'none') return '<b>어디서 찾을까요?</b> 내 위치를 찾거나 동·역 이름을 입력해 주세요.';
+    if (links.kind === 'coords') return '<b>내 주변 · ' + hospSearchQuery(mode) + '</b> 결과를 지도 앱에서 열어요';
+    return '<b>' + esc(links.label) + '</b> 결과를 지도 앱에서 열어요';
+  }
+  function hospResHint(links) {
+    if (links.kind === 'coords') return '내 위치 기준으로 지도를 열어요. 지도 앱에서 ‘주변’ 결과가 안 보이면 동·역 이름을 입력해 보세요.';
+    if (links.kind === 'region') return '지도 앱이 새 창에서 열리고 ‘' + links.label + '’ 검색 결과를 보여줘요.';
+    return '내 위치를 찾거나 지역명을 입력하면 지도 앱이 새 창에서 열려요.';
+  }
+  function hospMapBtn(key, name, links) {
+    var badge = key === 'naver' ? 'N' : (key === 'kakao' ? 'K' : 'G');
+    var on = !!links[key];
+    return '<a class="hosp-map" id="hospMap-' + key + '" data-map="' + key + '" href="' + (on ? esc(links[key]) : '#') + '" target="_blank" rel="noopener noreferrer"' + (on ? '' : ' aria-disabled="true"') + '>' +
+      '<span class="hm-badge hm-' + key + '" aria-hidden="true">' + badge + '</span>' +
+      '<span class="hm-main"><b>' + name + '</b><small>지도에서 ‘' + esc(hospSearchQuery(modalCtx.mode)) + '’ 찾기</small></span>' +
+      '<span class="hm-go">' + icon('chevron-right') + '</span></a>';
+  }
+  function hospCardHTML(h) {
+    var dir = hospDirLinks(h);
+    var tel = telHref(h.phone);
+    return '<div class="hosp-card" data-hosp-id="' + esc(h.id) + '">' +
+      '<div class="hc-top"><div class="hc-name">' + icon('hospital') + '<b>' + esc(h.name) + '</b></div>' +
+        '<div class="hc-tools"><button type="button" class="mini-icon" data-action="hosp-edit" data-id="' + esc(h.id) + '" aria-label="단골 병원 수정">' + icon('pencil') + '</button>' +
+        '<button type="button" class="mini-icon danger" data-action="hosp-del" data-id="' + esc(h.id) + '" aria-label="단골 병원 삭제">' + icon('trash-2') + '</button></div></div>' +
+      (h.phone ? '<a class="hc-phone" href="' + esc(tel) + '">' + icon('phone') + '<span>' + esc(h.phone) + '</span></a>' : '') +
+      (h.address ? '<div class="hc-line">' + icon('map-pin') + '<span>' + esc(h.address) + '</span></div>' : '') +
+      (h.memo ? '<div class="hc-line">' + icon('file-text') + '<span>' + esc(h.memo) + '</span></div>' : '') +
+      '<div class="hc-actions">' +
+        (tel ? '<a class="btn btn-primary hc-call" href="' + esc(tel) + '" data-tel="' + esc(tel) + '">' + icon('phone') + ' 바로 전화 걸기</a>' : '') +
+        '<div class="hc-dir-row">' +
+          '<a class="btn btn-outline hc-dir" data-dir="naver" href="' + esc(dir.naver) + '" target="_blank" rel="noopener noreferrer">' + icon('navigation') + ' 네이버 길찾기</a>' +
+          '<a class="btn btn-outline hc-dir" data-dir="kakao" href="' + esc(dir.kakao) + '" target="_blank" rel="noopener noreferrer">' + icon('navigation') + ' 카카오 길찾기</a>' +
+        '</div>' +
+        '<button type="button" class="btn btn-ghost hc-vet" data-action="hosp-vet">' + icon('clipboard-list') + ' 진료실 요약 열기</button>' +
+      '</div></div>';
+  }
+  function hospFormHTML() {
+    var d = modalCtx.edit || {};
+    var isEdit = !!d.id;
+    return '<form class="hosp-form" id="hospForm" novalidate>' +
+      '<div class="hosp-form-head"><b>' + (isEdit ? '단골 병원 수정' : '단골 병원 추가') + '</b><span>이 기기에만 저장돼요</span></div>' +
+      '<label class="field"><span>병원 이름 <em class="req">*</em></span><input type="text" id="hf_name" maxlength="40" autocomplete="off" placeholder="예: ○○동물병원" value="' + esc(d.name || '') + '"></label>' +
+      '<label class="field"><span>전화번호 <em class="req">*</em></span><input type="tel" id="hf_phone" maxlength="20" inputmode="tel" autocomplete="off" placeholder="예: 031-123-4567" value="' + esc(d.phone || '') + '"></label>' +
+      '<label class="field"><span>주소 (선택)</span><input type="text" id="hf_addr" maxlength="80" autocomplete="off" placeholder="예: 수지구 풍덕천로" value="' + esc(d.address || '') + '"></label>' +
+      '<label class="field"><span>진료 메모 · 담당 수의사 (선택)</span><textarea id="hf_memo" maxlength="160" placeholder="예: 담당 ○○ 선생님 · 예방접종 3월">' + esc(d.memo || '') + '</textarea></label>' +
+      '<div class="form-error" id="hospFormError" hidden></div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-outline" data-action="hosp-cancel">취소</button><button type="submit" class="btn btn-forest">' + (isEdit ? '수정 저장' : '저장') + '</button></div>' +
+    '</form>';
+  }
+  function hospSheetHTML() {
+    var m = modalCtx;
+    var links = hospLinks(m);
+    var lmsg = hospLocMsg(m);
+    var list = hospList();
+    var pet = activePet();
+    var editing = !!m.edit;
+    var emergency = m.mode === 'emergency';
+    var listHTML = '';
+    if (editing) listHTML += hospFormHTML();
+    if (!list.length && !editing) {
+      listHTML += '<div class="hosp-empty" id="hospEmpty">' + icon('hospital') + '<div><b>저장한 단골 병원이 아직 없어요</b><span>자주 가는 동물병원을 추가해 두면 전화 걸기·길찾기·진료실 요약을 한 번에 열 수 있어요.</span></div></div>';
+    } else if (list.length) {
+      listHTML += '<div class="hosp-list" id="hospList">' + list.map(hospCardHTML).join('') + '</div>';
+    }
+    return '<div class="sheet-head"><h3>가까운 동물병원 찾기</h3><button type="button" class="close-btn" data-action="close-modal" aria-label="닫기">' + icon('x') + '</button></div>' +
+      '<div class="seg-row two hosp-mode" role="group" aria-label="병원 종류">' +
+        '<button type="button" class="seg-btn' + (!emergency ? ' on' : '') + '" data-action="hosp-mode" data-v="nearby" aria-pressed="' + (!emergency) + '">' + icon('stethoscope') + ' 가까운 동물병원</button>' +
+        '<button type="button" class="seg-btn' + (emergency ? ' on' : '') + '" data-action="hosp-mode" data-v="emergency" aria-pressed="' + emergency + '">' + icon('moon') + ' 24시·야간 응급</button>' +
+      '</div>' +
+      '<div class="hosp-loc">' +
+        '<button type="button" class="btn btn-forest btn-block hosp-geo" id="hospGeoBtn" data-action="hosp-geo"' + (m.loc === 'locating' ? ' disabled' : '') + '>' + icon('map-pin') + (m.loc === 'locating' ? ' 위치 확인 중…' : (m.loc === 'ok' ? ' 내 위치 다시 찾기' : ' 내 위치로 찾기')) + '</button>' +
+        '<div class="hosp-loc-msg ' + lmsg.cls + '" id="hospLocMsg" role="status">' + esc(lmsg.text) + '</div>' +
+        '<div class="hosp-or"><span>또는</span></div>' +
+        '<label class="hosp-region-label" for="hospRegion">동·역·지역명 직접 입력</label>' +
+        '<input class="hosp-region" type="text" id="hospRegion" data-hosp="region" autocomplete="off" maxlength="30" enterkeyhint="search" placeholder="예: 풍덕천동, 수지구청역" value="' + esc(m.region || '') + '">' +
+        '<p class="hosp-hint">지역을 입력하면 그 동네로 바로 찾아요. (입력한 지역이 내 위치보다 우선해요)</p>' +
+      '</div>' +
+      '<div class="hosp-res" id="hospRes">' +
+        '<div class="hosp-sum" id="hospSum">' + hospSumHTML(links, m.mode) + '</div>' +
+        hospMapBtn('naver', '네이버지도', links) +
+        hospMapBtn('kakao', '카카오맵', links) +
+        hospMapBtn('google', '구글지도', links) +
+        '<p class="hosp-hint" id="hospResHint">' + esc(hospResHint(links)) + '</p>' +
+      '</div>' +
+      '<div class="hosp-notice">' +
+        '<span class="hn-ic">' + icon('circle-alert') + '</span>' +
+        '<div class="hn-body"><b>내원 전 꼭 확인해 주세요</b>' +
+          '<p>24시간 운영 여부·진료비는 지도 결과와 전화로 꼭 먼저 확인해 주세요. 내원 전 <b>진료실 요약 1장</b>을 복사해 두면 설명이 훨씬 빠릅니다.</p>' +
+          (pet ? '<button type="button" class="hn-btn" data-action="hosp-vet">' + icon('clipboard-list') + ' 진료실 요약 1장 열기</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="section-head hosp-saved-head"><div><h3 class="section-title">단골 동물병원</h3><div class="section-sub">저장해 두면 전화·길찾기·진료실 요약을 한 번에 열어요</div></div>' +
+        '<button type="button" class="btn btn-forest btn-sm" data-action="hosp-add"' + (editing ? ' disabled' : '') + '>' + icon('plus') + ' 병원 추가</button></div>' +
+      listHTML;
+  }
+  function renderHospSheet() {
+    var sheet = $('#modalRoot .sheet');
+    if (sheet) sheet.innerHTML = hospSheetHTML();
+    else openModal(hospSheetHTML());
+  }
+  function openHospitalSheet(mode) {
+    closeModal();
+    modalCtx = { kind: 'hosp', mode: mode === 'emergency' ? 'emergency' : 'nearby', region: '', coords: null, loc: 'idle', locMsg: '', edit: null };
+    openModal(hospSheetHTML());
+    var sheet = $('#modalRoot .sheet'); if (sheet) sheet.classList.add('hosp-sheet');
+  }
+  function focusHospRegion() {
+    setTimeout(function () {
+      var el = $('#hospRegion');
+      if (el) { try { el.focus(); } catch (e) {} }
+    }, 60);
+  }
+  function updateHospLinks() {
+    if (!modalCtx || modalCtx.kind !== 'hosp') return;
+    var links = hospLinks(modalCtx);
+    var sum = $('#hospSum'); if (sum) sum.innerHTML = hospSumHTML(links, modalCtx.mode);
+    var hint = $('#hospResHint'); if (hint) hint.textContent = hospResHint(links);
+    ['naver', 'kakao', 'google'].forEach(function (k) {
+      var a = document.getElementById('hospMap-' + k);
+      if (!a) return;
+      if (links[k]) { a.setAttribute('href', links[k]); a.removeAttribute('aria-disabled'); }
+      else { a.setAttribute('href', '#'); a.setAttribute('aria-disabled', 'true'); }
+    });
+  }
+  function hospGeoFlow() {
+    if (!modalCtx || modalCtx.kind !== 'hosp' || modalCtx.loc === 'locating') return;
+    var geo = navigator.geolocation;
+    if (!geo) {
+      modalCtx.loc = 'error'; modalCtx.locMsg = '이 브라우저에서는 위치 기능을 쓸 수 없어요.';
+      renderHospSheet(); focusHospRegion(); return;
+    }
+    modalCtx.loc = 'locating'; modalCtx.locMsg = '';
+    renderHospSheet();
+    var done = false;
+    var finish = function (loc, coords, msg) {
+      if (done) return; done = true;
+      if (!modalCtx || modalCtx.kind !== 'hosp') return;
+      modalCtx.loc = loc; modalCtx.coords = coords || null; modalCtx.locMsg = msg || '';
+      if (loc === 'ok') modalCtx.region = '';
+      renderHospSheet();
+      if (loc === 'ok') toast('현재 위치를 확인했어요 · 내 주변에서 찾아드릴게요');
+      else focusHospRegion();
+    };
+    var onOk = function (pos) {
+      var c = pos && pos.coords ? pos.coords : null;
+      if (!c) { finish('error', null, '위치 정보를 받지 못했어요.'); return; }
+      finish('ok', { lat: Number(c.latitude), lng: Number(c.longitude) });
+    };
+    var onErr = function (err) {
+      var code = err && err.code;
+      if (code === 1) finish('denied', null, '');
+      else if (code === 3) finish('error', null, '위치 확인 시간이 초과됐어요.');
+      else finish('error', null, '현재 위치를 확인하지 못했어요.');
+    };
+    try { geo.getCurrentPosition(onOk, onErr, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }); }
+    catch (e) { finish('error', null, '현재 위치를 확인하지 못했어요.'); }
+  }
+  function hospEditStart(id) {
+    if (!modalCtx || modalCtx.kind !== 'hosp') return;
+    var h = id ? hospFind(id) : null;
+    modalCtx.edit = h ? { id: h.id, name: h.name, phone: h.phone, address: h.address, memo: h.memo } : { id: null, name: '', phone: '', address: '', memo: '' };
+    renderHospSheet();
+    var el = $('#hf_name');
+    if (el) { try { el.focus(); } catch (e) {} try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+  }
+  function saveHospForm() {
+    if (!modalCtx || modalCtx.kind !== 'hosp') return;
+    var name = String(($('#hf_name') || {}).value || '').trim().slice(0, 40);
+    var phone = String(($('#hf_phone') || {}).value || '').trim().slice(0, 20);
+    var address = String(($('#hf_addr') || {}).value || '').trim().slice(0, 80);
+    var memo = String(($('#hf_memo') || {}).value || '').trim().slice(0, 160);
+    var err = $('#hospFormError');
+    if (err) { err.hidden = true; err.textContent = ''; }
+    if (!name) { showFormError('hospFormError', '병원 이름을 입력해 주세요.'); var f1 = $('#hf_name'); if (f1) f1.focus(); return; }
+    if (phone.replace(/[^0-9]/g, '').length < 7) { showFormError('hospFormError', '전화번호를 정확히 입력해 주세요. (예: 031-123-4567)'); var f2 = $('#hf_phone'); if (f2) f2.focus(); return; }
+    var list = hospList();
+    var ed = modalCtx.edit || {};
+    if (ed.id) {
+      var it = list.find(function (h) { return h.id === ed.id; });
+      if (it) { it.name = name; it.phone = phone; it.address = address; it.memo = memo; }
+      else list.push({ id: uid('hosp'), name: name, phone: phone, address: address, memo: memo, createdAt: Date.now() });
+    } else {
+      list.push({ id: uid('hosp'), name: name, phone: phone, address: address, memo: memo, createdAt: Date.now() });
+    }
+    if (!hospStore(list)) return;
+    modalCtx.edit = null;
+    render();
+    renderHospSheet();
+    toast(ed.id ? '단골 병원 정보를 고쳤어요' : '단골 병원을 저장했어요 · 이제 전화 한 번으로 걸 수 있어요');
+  }
+  function hospDeleteFlow(id) {
+    if (!modalCtx || modalCtx.kind !== 'hosp') return;
+    var item = hospFind(id); if (!item) return;
+    var ctx = modalCtx;
+    confirmDialog({ title: '단골 병원을 삭제할까요?', message: '‘' + esc(item.name) + '’ 정보가 이 기기에서 지워져요.', confirmText: '삭제', danger: true }).then(function (ok) {
+      modalCtx = ctx;
+      if (ok) {
+        var list = hospList().filter(function (h) { return h.id !== id; });
+        hospStore(list);
+        modalCtx.edit = null;
+        render();
+        renderHospSheet();
+        toast('단골 병원을 삭제했어요');
+      } else {
+        renderHospSheet();
+      }
+    });
   }
 
   /* ---------- charts (pure SVG) ---------- */
@@ -1077,6 +1349,7 @@
       '</button>' +
       '<button type="button" class="tool-card" data-action="open-resp"><span class="tool-ic">' + icon('wind') + '</span><b>호흡수 재기</b><small>30초 탭으로 분당 호흡수를 재요</small></button>' +
       '<button type="button" class="tool-card" data-action="open-food"><span class="tool-ic">' + icon('calculator') + '</span><b>급여량 계산기</b><small>' + esc(pet.name) + ' 몸무게로 칼로리·그램 계산</small></button>' +
+      '<button type="button" class="tool-card tool-hosp" data-action="open-hosp"><span class="tool-ic">' + icon('hospital') + '</span><span class="tool-hosp-main"><b>가까운 동물병원 찾기</b><small>24시 응급 · 단골 병원 전화</small></span><span class="tool-go-sm">' + icon('chevron-right') + '</span></button>' +
     '</div>';
 
     var schedHTML = openS.length ? '<div class="card list-card">' + openS.map(function (s) {
@@ -1122,7 +1395,7 @@
         '<button type="button" class="link-btn" data-action="edit-caregiver" aria-label="기록자 이름 바꾸기">' + icon('pencil') + '기록자 · ' + esc(caregiverName()) + '</button></div>' +
       careHTML +
 
-      '<div class="section-head"><div><h3 class="section-title">케어 도구</h3><div class="section-sub">진료실에서 바로 쓸 수 있는 3가지</div></div></div>' +
+      '<div class="section-head"><div><h3 class="section-title">케어 도구</h3><div class="section-sub">진료실·응급 상황에 바로 쓰는 4가지</div></div></div>' +
       toolsHTML +
 
       '<div class="section-head"><div><h3 class="section-title">빠른 1탭 기록</h3><div class="section-sub">한 번 누르면 바로 기록돼요</div></div></div>' +
@@ -1242,8 +1515,14 @@
     var all = state.schedules.filter(function (s) { return s.petId === pet.id; });
     var open = sortSchedulesOpen(all.filter(function (s) { return !s.done; }));
     var done = all.filter(function (s) { return s.done; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+    var savedHosp = hospList().length;
+    var hospQuick = '<button type="button" class="hosp-quick" data-action="open-hosp">' +
+      '<span class="hq-ic">' + icon('hospital') + '</span>' +
+      '<span class="hq-main"><b>단골·가까운 병원</b><small>' + (savedHosp ? '단골 병원 ' + savedHosp + '곳 저장됨 · 가까운 병원 찾기' : '가까운 동물병원 · 24시 응급 찾기') + '</small></span>' +
+      '<span class="hq-go">' + icon('chevron-right') + '</span></button>';
     return '<div class="page-head"><div><h2>일정</h2><p>' + esc(pet.name) + ' · 예정 ' + open.length + '개 · 완료 ' + done.length + '개</p></div>' +
       '<button type="button" class="btn btn-forest btn-sm" data-action="add-sched">' + icon('plus') + ' 일정 추가</button></div>' +
+      hospQuick +
       (open.length ? '<button type="button" class="btn btn-ghost btn-sm ics-all" data-action="ics-all">' + icon('calendar-plus') + ' 예정된 일정 모두 캘린더에 저장 (.ics)</button>' : '') +
       '<div class="sched-list">' +
       (open.length ? open.map(schedCard).join('') : '<div class="card empty-card">' + icon('calendar-days') + '<div>예정된 일정이 없어요.<br>접종·검진·미용 일정을 추가해 보세요.</div></div>') +
@@ -1725,10 +2004,11 @@
     save(); render(); toast('샘플 데이터를 정리했어요');
   }
   async function resetAllFlow() {
-    var ok = await confirmDialog({ title: '모든 데이터를 초기화할까요?', message: '반려동물 정보, 기록, 일정, 사진이 이 기기에서 모두 지워지고 처음 상태로 돌아가요. 이 작업은 되돌릴 수 없어요.', confirmText: '전체 초기화', danger: true });
+    var ok = await confirmDialog({ title: '모든 데이터를 초기화할까요?', message: '반려동물 정보, 기록, 일정, 사진, 단골 병원 정보가 이 기기에서 모두 지워지고 처음 상태로 돌아가요. 이 작업은 되돌릴 수 없어요.', confirmText: '전체 초기화', danger: true });
     if (!ok) return;
     state = defaultState();
     save();
+    try { localStorage.removeItem(HOSP_KEY); } catch (e) {}
     ui.tab = 'home'; ui.filter = 'all';
     render(); toast('모든 데이터를 지웠어요');
   }
@@ -1763,7 +2043,7 @@
     toast('CSV 파일을 내보냈어요 (' + recs.length + '개 기록)');
   }
   function exportJSON() {
-    var payload = { app: 'petnotebook', version: 1, exportedAt: new Date().toISOString(), data: state };
+    var payload = { app: 'petnotebook', version: 1, exportedAt: new Date().toISOString(), data: state, hospitals: hospList() };
     download('pet-notebook-backup-' + dateKey(new Date()).replace(/-/g, '') + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
     toast('백업 파일을 내보냈어요');
   }
@@ -1778,7 +2058,13 @@
         var ok = await confirmDialog({ title: '백업을 불러올까요?', message: '지금 이 기기에 있는 데이터가 백업 파일의 내용으로 바뀌어요. (반려동물 ' + src.pets.length + '마리, 기록 ' + src.records.length + '개)', confirmText: '불러오기' });
         if (!ok) return;
         state = normalizeState(parsed);
-        save(); ui.tab = 'home'; ui.filter = 'all'; render();
+        save();
+        if (Array.isArray(parsed.hospitals)) {
+          hospStore(parsed.hospitals.filter(function (h) { return h && h.name; }).map(function (h) {
+            return { id: String(h.id || uid('hosp')), name: String(h.name || '').slice(0, 40), phone: String(h.phone || '').slice(0, 20), address: String(h.address || '').slice(0, 80), memo: String(h.memo || '').slice(0, 160), createdAt: Number(h.createdAt) || Date.now() };
+          }));
+        }
+        ui.tab = 'home'; ui.filter = 'all'; render();
         toast('백업을 불러왔어요 · 반려동물 ' + state.pets.length + '마리');
       } catch (e) {
         toast('백업 파일을 읽을 수 없어요. 펫수첩에서 내보낸 JSON 파일인지 확인해 주세요.', { duration: 4000 });
@@ -1971,6 +2257,8 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
+    var deadMap = e.target.closest ? e.target.closest('a.hosp-map[aria-disabled="true"]') : null;
+    if (deadMap) { e.preventDefault(); toast('먼저 내 위치를 찾거나 동·역 이름을 입력해 주세요'); return; }
     var el = e.target.closest ? e.target.closest('[data-action]') : null;
     if (!el) return;
     var a = el.dataset.action;
@@ -2055,12 +2343,21 @@
       case 'food-copy': foodCopyFlow(); break;
       case 'food-save': foodSaveFlow(); break;
       case 'open-pro': openProModal(); break;
+      case 'open-hosp': openHospitalSheet(el.dataset.mode); break;
+      case 'hosp-mode': if (modalCtx && modalCtx.kind === 'hosp') { modalCtx.mode = el.dataset.v === 'emergency' ? 'emergency' : 'nearby'; renderHospSheet(); } break;
+      case 'hosp-geo': hospGeoFlow(); break;
+      case 'hosp-add': hospEditStart(null); break;
+      case 'hosp-edit': hospEditStart(el.dataset.id); break;
+      case 'hosp-del': hospDeleteFlow(el.dataset.id); break;
+      case 'hosp-cancel': if (modalCtx && modalCtx.kind === 'hosp') { modalCtx.edit = null; renderHospSheet(); } break;
+      case 'hosp-vet': closeModal(); openVetSummary(7); break;
     }
   });
 
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t && t.dataset && t.dataset.food) { syncFoodDraft(); updateFoodOutputs(); }
+    if (t && t.id === 'hospRegion' && modalCtx && modalCtx.kind === 'hosp') { modalCtx.region = t.value; updateHospLinks(); }
   });
 
   document.addEventListener('submit', function (e) {
@@ -2071,6 +2368,7 @@
     else if (f.id === 'schedForm') { e.preventDefault(); saveScheduleForm(); }
     else if (f.id === 'photoMemoForm') { e.preventDefault(); savePhotoMemo(); }
     else if (f.id === 'caregiverForm') { e.preventDefault(); saveCaregiver(); }
+    else if (f.id === 'hospForm') { e.preventDefault(); saveHospForm(); }
   });
 
   document.addEventListener('keydown', function (e) {
