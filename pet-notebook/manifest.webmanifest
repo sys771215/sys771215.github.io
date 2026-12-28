@@ -1,0 +1,50 @@
+{
+  "name": "펫수첩 - 우리 아이 건강수첩",
+  "short_name": "펫수첩",
+  "description": "식사·산책·배변·체중·접종 일정까지 한 곳에 차곡차곡. 가입 없이 바로 쓰는 반려동물 건강수첩.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#1F4E3D",
+  "background_color": "#FAF6F0",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "기록 보기",
+      "short_name": "기록",
+      "url": "./#records",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "일정 보기",
+      "short_name": "일정",
+      "url": "./#schedules",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
