@@ -1132,6 +1132,145 @@ input[type="text"] {
 }
 .link-btn:active { opacity: .65; }
 
+/* ==========================================================================
+   v2 디자인 업그레이드 — 여성 선생님 2인(원로 · 서연) 듀오 히어로 · 분야별 선생님 카드
+   먹색·금박·한지·딥 네이비 톤. 기존 한지/직인 팔레트(--paper·--gold-line·--seal)를 그대로 잇습니다.
+   ========================================================================== */
+
+/* ---------- 듀오 히어로 ---------- */
+.duo-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: 24px; padding: 18px 14px 15px;
+  color: #F7EEDB;
+  background:
+    radial-gradient(120% 90% at 88% -10%, rgba(229,194,124,.26), transparent 55%),
+    radial-gradient(90% 70% at -5% 110%, rgba(166,43,31,.34), transparent 62%),
+    linear-gradient(158deg, #171C27 0%, #1D2433 46%, #10141C 100%);
+  border: 1.5px solid rgba(229,194,124,.62);
+  box-shadow: 0 2px 0 rgba(255,255,255,.10) inset, 0 30px 52px -30px rgba(10,12,18,.85);
+}
+.duo-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px),
+    radial-gradient(60% 40% at 50% 100%, rgba(229,194,124,.10), transparent 70%);
+}
+.duo-head { position: relative; min-width: 0; padding: 2px 4px 12px; }
+.duo-kicker {
+  display: inline-block; font-size: var(--fs-xs); font-weight: 800; letter-spacing: .01em;
+  color: #FFF7EC; background: rgba(194,59,43,.95); padding: 4px 12px; border-radius: 999px; line-height: 1.4;
+  box-shadow: 0 4px 12px -6px rgba(0,0,0,.6);
+}
+.duo-title {
+  display: flex; align-items: center; gap: 10px; margin-top: 7px;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8.4vw, 42px);
+  line-height: 1.14; letter-spacing: -.01em; color: #FFF9EC; text-shadow: 0 2px 14px rgba(0,0,0,.5);
+}
+.duo-tag { margin-top: 4px; font-size: var(--fs-sm); font-weight: 700; line-height: 1.5; color: #EADFC6; }
+.duo-x { color: #E5C27C; font-weight: 800; padding: 0 2px; }
+.duo-medal {
+  position: absolute; right: 6px; top: 4px; width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+  border: 2px solid rgba(229,194,124,.85); background: #F5EFE0;
+  box-shadow: 0 0 0 4px rgba(229,194,124,.14), 0 12px 20px -10px rgba(0,0,0,.7);
+}
+.duo-medal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.duo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.master {
+  position: relative; margin: 0; min-width: 0; overflow: hidden; border-radius: 16px;
+  border: 1px solid rgba(229,194,124,.48);
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  box-shadow: 0 18px 30px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.master-photo { position: relative; }
+.master-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 0%; }
+.master-photo::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 34%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(16,20,28,0), rgba(16,20,28,.86) 88%);
+}
+.master-seal {
+  position: absolute; left: 9px; top: 9px; width: 27px; height: 27px; border-radius: 7px;
+  display: grid; place-items: center; background: var(--seal); color: #FFF7EC;
+  font-family: var(--font-display); font-weight: 800; font-size: 15px; line-height: 1;
+  transform: rotate(-4deg); box-shadow: inset 0 0 0 1.5px rgba(255,247,236,.55), 0 6px 12px -6px rgba(0,0,0,.7);
+}
+.master-body { position: relative; padding: 9px 11px 12px; }
+.master-role { font-size: calc(var(--fs-xs) - 1.5px); font-weight: 800; color: #E5C27C; letter-spacing: .01em; line-height: 1.4; }
+.master-name { font-family: var(--font-display); font-weight: 800; font-size: calc(var(--fs-ui) + 2.5px); line-height: 1.3; color: #FFF9EC; margin-top: 1px; }
+.master-quote { margin-top: 5px; font-size: calc(var(--fs-xs) - 0.5px); font-weight: 600; line-height: 1.5; color: #E7DCC4; word-break: keep-all; }
+.duo-foot {
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(229,194,124,.24);
+  text-align: center; font-size: calc(var(--fs-xs) - 1.5px); font-weight: 700; color: #D9CCAE; line-height: 1.55;
+}
+.duo-foot > span { display: block; }
+.duo-foot-sub { color: #C9BA97; }
+
+@media (min-width: 760px) {
+  .duo-hero {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .96fr) minmax(0, .96fr);
+    column-gap: 18px; align-items: stretch; padding: 24px 24px 18px;
+  }
+  .duo-head { align-self: center; padding: 0 8px 0 6px; }
+  .duo-title { font-size: clamp(34px, 4.4vw, 46px); }
+  .duo-medal { position: static; width: 72px; height: 72px; margin-top: 16px; }
+  .duo-grid { display: contents; }
+  .master-elder { grid-column: 2; grid-row: 1; }
+  .master-seoyeon { grid-column: 3; grid-row: 1; }
+  .duo-foot { grid-column: 1 / -1; grid-row: 2; margin-top: 16px; }
+  .master-name { font-size: calc(var(--fs-ui) + 4.5px); }
+  .master-quote { font-size: var(--fs-sm); }
+}
+
+/* ---------- 분야별 선생님 스트립 · 바이라인 ---------- */
+.master-strip {
+  display: flex; align-items: center; gap: 13px; padding: 13px 15px;
+  border-color: var(--gold-line);
+  background: linear-gradient(135deg, var(--paper) 0%, var(--sc-bg) 100%);
+}
+.master-avatar {
+  flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; display: block;
+  border: 2px solid var(--gold-line); background: #F5EFE0;
+  box-shadow: 0 0 0 4px rgba(176,139,70,.14), 0 12px 20px -12px rgba(20,18,14,.55);
+}
+.master-strip-copy { min-width: 0; }
+.master-strip-cap { font-size: var(--fs-xs); font-weight: 800; color: var(--red); line-height: 1.45; }
+.master-strip-name { font-family: var(--font-display); font-weight: 800; font-size: calc(var(--fs-xs) + 1.5px); letter-spacing: .01em; }
+.master-strip-line { margin-top: 3px; font-family: var(--font-display); font-weight: 800; font-size: calc(var(--fs-body) - 1px); line-height: 1.46; color: var(--ink); }
+.ms-faces { display: flex; flex: 0 0 auto; }
+.ms-faces img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-line); background: #F5EFE0; display: block; }
+.ms-faces img + img { margin-left: -14px; }
+@media (min-width: 560px) {
+  .master-strip { padding: 16px 20px; gap: 17px; }
+  .master-avatar { width: 72px; height: 72px; }
+  .master-strip-line { font-size: var(--fs-body); }
+  .ms-faces img { width: 62px; height: 62px; }
+}
+
+.match-layout > .master-strip { grid-column: 1 / -1; }
+.taeil-master { margin-bottom: 16px; }
+.hero-shop { margin-bottom: 14px; }
+.hero-shop .hero-title { font-size: clamp(24px, 6.6vw, 38px); }
+
+.master-byline { display: flex; align-items: center; gap: 10px; }
+.master-byline img { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold-line); background: #F5EFE0; display: block; }
+.master-byline p { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); line-height: 1.5; min-width: 0; }
+.master-byline strong { color: var(--red); font-weight: 800; }
+.hook .master-byline { margin-bottom: 12px; padding-bottom: 11px; border-bottom: 1px dashed var(--line-strong); }
+.taeil-summary .master-byline { margin-bottom: 12px; padding-bottom: 11px; border-bottom: 1px dashed var(--line-strong); }
+
+/* ---------- 분야별 카드의 선생님 배지 ---------- */
+.domain-master {
+  display: inline-flex; align-items: center; gap: 6px; margin: -2px 0 8px;
+  font-size: var(--fs-xs); font-weight: 800; color: var(--gold); line-height: 1.4;
+}
+.domain-master img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold-line); background: #F5EFE0; display: block; }
+.domain-seoyeon .domain-master { color: var(--red); }
+
+@media (prefers-color-scheme: dark) {
+  .master-strip { background: linear-gradient(135deg, var(--paper) 0%, var(--sc-bg) 100%); }
+  .domain-master { color: var(--gold); }
+}
+
 
 /* ==========================================================================
    공개 웹빌드 전용 — 하단 사업자 정보 푸터 · 약관/고지 모달
@@ -1272,24 +1411,42 @@ input[type="text"] {
   <section class="panel" id="panel-me" role="tabpanel" aria-labelledby="tabbtn-me" tabindex="0">
     <div class="me-layout">
 
-      <header class="hero hero-me" aria-label="바른사주 2027 정미년">
-        <img class="hero-img" src="images/hero_2027.jpg" alt="2027 정미년 — 황금빛 양과 소나무, 붉은 해가 떠오르는 한지 수채화" width="1200" height="675" fetchpriority="high">
-        <div class="hero-scrim" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <p class="hero-kicker">2027 정미년 · 붉은 양의 해</p>
-          <p class="hero-title">바른사주 <span class="hero-seal" aria-hidden="true">正</span></p>
-          <p class="hero-tag">생년월일시 하나로, 2027년을 바르게 봅니다</p>
+      <header class="duo-hero" aria-label="바른사주 2027 정미년 — 두 선생님">
+        <div class="duo-head">
+          <p class="duo-kicker">2027 정미년 · 붉은 양의 해</p>
+          <p class="duo-title">바른사주 <span class="hero-seal" aria-hidden="true">正</span></p>
+          <p class="duo-tag">신기와 연륜의 직설 명리 <span class="duo-x" aria-hidden="true">×</span> 섬세한 인연·택일 풀이</p>
+          <div class="duo-medal" aria-hidden="true"><img src="images/saju_sage.jpg" alt="" width="900" height="900" loading="lazy"></div>
         </div>
-      </header>
 
-      <div class="card sage-strip">
-        <div class="sage-art" aria-hidden="true"><img src="images/saju_sage.jpg" alt="" width="900" height="900"></div>
-        <div class="sage-copy">
-          <p class="sage-cap">바른사주 · 2027 직설 명리</p>
-          <p class="sage-line">겉말 없이, 내 사주에 맞는 한 해를 짚어 드립니다.</p>
-          <p class="sage-note">무료 명식 · 가입 없음 · 자동결제 없음</p>
+        <div class="duo-grid">
+          <figure class="master master-elder">
+            <div class="master-photo">
+              <img src="images/master_elder.webp" alt="원로 선생님 — 백발 쪽머리에 옥비녀, 먹색 금박 한복 차림으로 탁자에 앉아 있다" width="600" height="800" fetchpriority="high">
+              <span class="master-seal" aria-hidden="true">直</span>
+            </div>
+            <figcaption class="master-body">
+              <p class="master-role">재물 · 사업 · 직장</p>
+              <p class="master-name">원로 선생님</p>
+              <p class="master-quote">“남 얘기 듣지 말고, 네 글자로 직접 확인해라.”</p>
+            </figcaption>
+          </figure>
+
+          <figure class="master master-seoyeon">
+            <div class="master-photo">
+              <img src="images/master_seoyeon.webp" alt="서연 선생님 — 버건디빛 금박 저고리를 입고 미소 짓고 있다" width="600" height="800">
+              <span class="master-seal" aria-hidden="true">緣</span>
+            </div>
+            <figcaption class="master-body">
+              <p class="master-role">연애 · 인연 · 궁합 · 택일</p>
+              <p class="master-name">서연 선생님</p>
+              <p class="master-quote">“좋은 인연도 좋은 날도, 제때 골라 드립니다.”</p>
+            </figcaption>
+          </figure>
         </div>
-      </div>
+
+        <p class="duo-foot"><span>겉말 없이, 내 사주 네 글자로 짚어 드립니다</span><span class="duo-foot-sub">무료 명식 · 가입 없음 · 자동결제 없음</span></p>
+      </header>
 
       <div class="card family" id="family-card">
         <div class="sheet-head">
@@ -1429,6 +1586,10 @@ input[type="text"] {
         <div class="me-col me-col-a">
 
           <div class="card solo hook" id="hook-card">
+            <div class="master-byline master-byline-elder">
+              <img src="images/master_elder_face.webp" alt="" width="240" height="240" loading="lazy">
+              <p><strong>원로 선생님</strong>의 직설 — “남 얘기 듣지 말고, 네 글자로 직접 확인해라.”</p>
+            </div>
             <p class="solo-cap">2027 정미년 한 줄</p>
             <p class="solo-line" id="solo-line"></p>
             <p class="solo-kw" id="solo-kw"></p>
@@ -1440,6 +1601,13 @@ input[type="text"] {
           </div>
 
           <h2 class="sec-h">2027 정미년 직설 풀이 <span class="sec-h-sub">총운 · 재물 · 커리어 · 연애</span></h2>
+          <div class="card master-strip master-strip-elder">
+            <img class="master-avatar" src="images/master_elder_face.webp" alt="" width="240" height="240" loading="lazy">
+            <div class="master-strip-copy">
+              <p class="master-strip-cap"><span class="master-strip-name">원로 선생님</span> · 총운 · 재물 · 커리어 직설 풀이</p>
+              <p class="master-strip-line">“재물과 커리어는 흐름이 먼저다. 어디서 들어오고 어디서 새는지 짚어 준다.”</p>
+            </div>
+          </div>
           <div class="domains" id="domains"></div>
 
           <div class="card cta" id="me-cta">
@@ -1522,6 +1690,13 @@ input[type="text"] {
           <p class="hero-tag">학처럼 곱게, 붉은 실처럼 길게 이어지는 인연</p>
         </div>
       </header>
+      <div class="card master-strip master-strip-seoyeon">
+        <img class="master-avatar" src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy">
+        <div class="master-strip-copy">
+          <p class="master-strip-cap"><span class="master-strip-name">서연 선생님</span> · 인연 · 궁합 풀이</p>
+          <p class="master-strip-line">“두 사람의 글자를 나란히 놓고, 이어지는 실과 부딪히는 곳을 짚어 드립니다.”</p>
+        </div>
+      </div>
       <div class="match-col">
         <div class="card">
           <div class="sheet-head">
@@ -1589,6 +1764,13 @@ input[type="text"] {
 
   <!-- ============================ 탭 3: 맞춤 택일 ============================ -->
   <section class="panel" id="panel-taeil" role="tabpanel" aria-labelledby="tabbtn-taeil" tabindex="0" hidden>
+    <div class="card master-strip master-strip-seoyeon taeil-master">
+      <img class="master-avatar" src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy">
+      <div class="master-strip-copy">
+        <p class="master-strip-cap"><span class="master-strip-name">서연 선생님</span> · 맞춤 택일</p>
+        <p class="master-strip-line">“이사·계약·개업·면접·고백 — 그 일에 가장 좋은 날을 골라 드립니다.”</p>
+      </div>
+    </div>
     <div class="taeil-layout">
       <div class="card taeil-ctrl">
         <div class="sheet-head">
@@ -1638,6 +1820,15 @@ input[type="text"] {
 
   <!-- ============================ 탭 4: 리포트 구매 ============================ -->
   <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tabbtn-shop" tabindex="0" hidden>
+    <header class="hero hero-shop" aria-label="2027 정미년 — 붉은 양의 해">
+      <img class="hero-img" src="images/hero_2027.jpg" alt="2027 정미년 — 황금빛 양과 소나무, 붉은 해가 떠오르는 한지 수채화" width="1200" height="675" loading="lazy">
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="hero-kicker">2027 정미년 · 붉은 양의 해</p>
+        <p class="hero-title">한 해를 한 권에 <span class="hero-seal" aria-hidden="true">正</span></p>
+        <p class="hero-tag">생년월일시 하나로, 2027년을 바르게 봅니다</p>
+      </div>
+    </header>
     <div class="pledge-banner">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
       <div>
@@ -1657,6 +1848,16 @@ input[type="text"] {
           <li>행운의 색 · 숫자 · 방향</li>
         </ul>
         <p class="showcase-price"><strong>9,900원</strong> · 딱 1회 결제</p>
+      </div>
+    </div>
+    <div class="card master-strip master-strip-duo">
+      <div class="ms-faces" aria-hidden="true">
+        <img src="images/master_elder_face.webp" alt="" width="240" height="240" loading="lazy">
+        <img src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy">
+      </div>
+      <div class="master-strip-copy">
+        <p class="master-strip-cap"><span class="master-strip-name">원로 선생님 × 서연 선생님</span> · 2027 정미년 상세 리포트</p>
+        <p class="master-strip-line">재물·커리어의 큰 흐름은 원로 선생님이, 인연과 길일은 서연 선생님이 한 권에 담았습니다.</p>
       </div>
     </div>
     <p class="shop-lead">필요한 만큼만 한 번에 삽니다. 990원 한 장부터 19,900원 2인 리포트까지. 생년월일시는 결제 후에도 언제든 수정할 수 있습니다.</p>
@@ -3357,9 +3558,14 @@ function buildTaeil(chart, purposeKey, startJ, n) {
     return { html: html, count: n };
   }
 
-  function domainCardHtml(title, score, paras, easy) {
-    var h = '<article class="domain"><div class="domain-head"><h3 class="domain-title">' + esc(title) + '</h3>' +
+  var DOMAIN_MASTERS = {
+    elder: { key: 'elder', label: '원로 선생님 직설' },
+    seoyeon: { key: 'seoyeon', label: '서연 선생님 풀이' }
+  };
+  function domainCardHtml(title, score, paras, easy, master) {
+    var h = '<article class="domain' + (master ? ' domain-' + master.key : '') + '"><div class="domain-head"><h3 class="domain-title">' + esc(title) + '</h3>' +
       '<span class="domain-score">' + meterHtml(score) + '<span class="domain-num" aria-hidden="true">' + score + '/5</span></span></div>';
+    if (master) h += '<p class="domain-master"><img src="images/master_' + master.key + '_face.webp" alt="" width="240" height="240" loading="lazy"><span>' + esc(master.label) + '</span></p>';
     if (easy) h += '<p class="domain-easy">' + esc(easy) + '</p>';
     for (var i = 0; i < paras.length; i++) h += '<p class="domain-text">' + esc(paras[i]) + '</p>';
     h += '</article>';
@@ -3455,10 +3661,10 @@ function buildTaeil(chart, purposeKey, startJ, n) {
     var totalParas = f.total.slice();
     if (ff.relLine) totalParas.push(ff.relLine);
     $('domains').innerHTML =
-      domainCardHtml('총운', f.score.total, totalParas, f.easy) +
-      domainCardHtml('재물', f.score.wealth, f.wealth) +
-      domainCardHtml('커리어 · 사업', f.score.career, f.career) +
-      domainCardHtml('연애 · 관계', f.score.love, f.love);
+      domainCardHtml('총운', f.score.total, totalParas, f.easy, DOMAIN_MASTERS.elder) +
+      domainCardHtml('재물', f.score.wealth, f.wealth, null, DOMAIN_MASTERS.elder) +
+      domainCardHtml('커리어 · 사업', f.score.career, f.career, null, DOMAIN_MASTERS.elder) +
+      domainCardHtml('연애 · 관계', f.score.love, f.love, null, DOMAIN_MASTERS.seoyeon);
 
     /* 오행 */
     var oh = ohaengDiagnosis(ch);
@@ -3530,6 +3736,7 @@ function buildTaeil(chart, purposeKey, startJ, n) {
   function compatHtml(chA, chB, cp) {
     var gName = chB.gender === 'female' ? '여' : '남';
     var h = '';
+    h += '<div class="card master-strip master-strip-seoyeon"><img class="master-avatar" src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy"><div class="master-strip-copy"><p class="master-strip-cap"><span class="master-strip-name">서연 선생님</span> · 이 두 사람의 궁합</p><p class="master-strip-line">“이어지는 실은 살리고, 부딪히는 곳은 미리 피하게 짚어 드립니다.”</p></div></div>';
     h += '<div class="card compat-top">' + gaugeHtml(cp.score) +
       '<div class="compat-summary">' +
         '<p class="compat-pair">나 ' + iljuName(chA) + ' ↔ 상대 ' + iljuName(chB) + '</p>' +
@@ -4388,6 +4595,7 @@ function buildTaeil(chart, purposeKey, startJ, n) {
     var out = buildTaeil(ch, S['barun_taeil_purpose'], rg.startJ, rg.n);
     var sd = ymdFromJdn(rg.startJ), ed = ymdFromJdn(rg.startJ + rg.n - 1);
     var h = '<div class="card taeil-summary">' +
+      '<div class="master-byline master-byline-seoyeon"><img src="images/master_seoyeon_face.webp" alt="" width="240" height="240" loading="lazy"><p><strong>서연 선생님</strong>의 택일 — “날을 고르는 일은 서두르지 않는 쪽이 이깁니다.”</p></div>' +
       '<div class="taeil-cap-row"><p class="report-cap">' + esc(P.label) + ' 추천 길일 TOP 3</p><span class="taeil-range">' + sd.m + '월 ' + sd.d + '일 ~ ' + ed.m + '월 ' + ed.d + '일 · ' + rg.n + '일 중</span></div>' +
       '<ol class="taeil-list">';
     for (var t = 0; t < out.top.length; t++) h += taeilItemHtml(out.top[t], t + 1);
