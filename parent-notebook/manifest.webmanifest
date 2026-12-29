@@ -1,0 +1,50 @@
+{
+  "name": "부모님 수첩 - 가족 건강 기록",
+  "short_name": "부모님 수첩",
+  "description": "혈압·혈당·맥박·체중 기록부터 복약 체크, 진료실 1장 요약, 가까운 병원·약국·응급실 찾기까지. 가입 없이 바로 쓰는 부모님 건강 기록 수첩.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#1E3A5F",
+  "background_color": "#FAF8F4",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "기록 보기",
+      "short_name": "기록",
+      "url": "./#records",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "일정 보기",
+      "short_name": "일정",
+      "url": "./#schedules",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
