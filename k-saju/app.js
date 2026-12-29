@@ -1,5 +1,5 @@
 /* =====================================================================
-   K-SAJU — app.js : bilingual UI, rendering, copy-card, modal, toast
+   K-SAJU — app.js : bilingual UI, rendering, copy-card, toast
    ===================================================================== */
 (function () {
   'use strict';
@@ -53,18 +53,6 @@
     el.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.hidden = true; }, 2800);
-  }
-
-  /* ---------------------------------------------------------------- modal */
-  var lastFocus = null;
-  function openModal() {
-    lastFocus = document.activeElement;
-    $('modal').hidden = false;
-    setTimeout(function () { $('modal-close').focus(); }, 30);
-  }
-  function closeModal() {
-    $('modal').hidden = true;
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   /* ---------------------------------------------------------------- selects */
@@ -526,17 +514,6 @@
       copyText(text).then(function (ok) { showToast(ok ? t('copyDone') : t('copyFail')); });
     });
 
-    /* reports modal */
-    document.querySelectorAll('.rep-btn').forEach(function (b) {
-      b.addEventListener('click', openModal);
-    });
-    $('modal-close').addEventListener('click', closeModal);
-    $('modal').addEventListener('click', function (ev) {
-      if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-close')) closeModal();
-    });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !$('modal').hidden) closeModal();
-    });
   }
 
   /* ---------------------------------------------------------------- init */
