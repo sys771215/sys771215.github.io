@@ -421,6 +421,7 @@ button { font-family: inherit; }
   margin-top: auto; padding-top: 10px; border-top: 1px solid #EEE8DB;
   font-size: .82rem; font-weight: 700; color: var(--gold-deep);
 }
+.up-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .up-note { margin: 14px 0 0; font-size: .78rem; line-height: 1.55; color: var(--muted); }
 
 /* ---------- Portals ---------- */
